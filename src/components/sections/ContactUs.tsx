@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Globe, Mail, MapPin, Phone } from "lucide-react";
 
 import { FacebookIcon } from "../brand/Facebook";
 import { AnchorLink } from "../ui/AnchorLink";
@@ -9,7 +9,7 @@ import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
 import { langFor, useLang } from "../../lib/i18n";
 
-/** Section 10 — call us directly: phone (call / copy), contact person, kitchen address, website, email, Facebook. */
+/** Section 10 — call us directly: phone (call / copy), kitchen address, website, email, Facebook. */
 export function ContactUs() {
   const { t } = useLang();
   const c = site.contactUs;
@@ -83,10 +83,6 @@ export function ContactUs() {
             </div>
 
             <ul className="mt-7 divide-y divide-line border-t border-line">
-              <Row icon={UserRound} label={t(c.personLabel)}>
-                <span className="block font-semibold text-ink">{t(c.person)}</span>
-                <span className="block text-[14.5px] text-muted">{t(c.role)}</span>
-              </Row>
               <Row icon={MapPin} label={t(c.addressLabel)}>
                 <span className="block font-semibold text-ink">{t(c.address)}</span>
                 <a

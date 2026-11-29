@@ -164,10 +164,7 @@ function PlanPanel() {
       <ul className="contacts">
         <li>
           <Icon icon={Phone} className="dot" />
-          <div>
-            <p className="contact-main">{CONTACT.phoneDisplay.en}</p>
-            <p className="contact-sub">Raihan Mahmud, GM Business Development</p>
-          </div>
+          <p className="contact-main">{CONTACT.phoneDisplay.en}</p>
         </li>
         <li>
           <Icon icon={MapPin} className="dot" />

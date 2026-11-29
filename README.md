@@ -81,7 +81,7 @@ enquiry form's copy, `site.enquiry.areas`).
 
 8. **Enquiry** (`#enquiry`) — "Request a Corporate Quote" form, 45% information / 55% form (see *Enquiries* below).
 9. **About** (`#about`) — "We take office lunch seriously" and what matters to us.
-10. **Contact** (`#contact`) — phone (call / copy), contact person, kitchen address, website, email, Facebook page; then
+10. **Contact** (`#contact`) — phone (call / copy), kitchen address, website, email, Facebook page; then
     the footer (which also links the Facebook page).
 
 On the page, 9 · 8 · 10 (about, the enquiry form, contact) come last, after the two earlier sections the owner
