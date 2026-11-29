@@ -79,7 +79,8 @@ enquiry form's copy, `site.enquiry.areas`).
 
 8. **Enquiry** (`#enquiry`) — "Request a Corporate Quote" form, 45% information / 55% form (see *Enquiries* below).
 9. **About** (`#about`) — "We take office lunch seriously" and what matters to us.
-10. **Contact** (`#contact`) — phone (call / copy), contact person, kitchen address, website; then the footer.
+10. **Contact** (`#contact`) — phone (call / copy), contact person, kitchen address, website, email, Facebook page; then
+    the footer (which also links the Facebook page).
 
 On the page, 9 · 8 · 10 (about, the enquiry form, contact) come last, after the two earlier sections the owner
 kept; the full order is: hero, trust, ingredients, menu, gallery, risks, brochure, about, enquiry, contact, footer.
@@ -120,12 +121,17 @@ All copy lives in `src/content/` as Bangla/English pairs (`{ bn, en }`):
 
 | File | What's inside |
 |---|---|
-| `site.ts` | every section's text (incl. the form's labels and messages), contact details, footer |
+| `site.ts` | every section's text (incl. the form's labels and messages), footer; `CONTACT`: phone, website, email, Facebook page (the brochure uses them too) |
 | `lunch-menus.ts` | Menu 01–06 for section 4: each combination's dishes, photo and optional dietary note |
 | `risks.ts` | the food-safety risks vs. our rules |
 | `images.ts` | which photo each item uses (hero plate, ingredient photos, brochure renders) |
 | `brochure.ts` | the tri-fold's panels: where each sits on its A4 side, and the phone viewer's reading order |
 | `gallery.ts` | the kitchen gallery: each dish's photo, category, name, description and alt text |
+
+The phone number is written in pairs after the operator code: 01301 99 77 88 (০১৩০১ ৯৯ ৭৭ ৮৮). Besides `CONTACT`, it
+appears in `index.html` (share text, structured data, the no-JavaScript line), the construction gate
+(`src/gate/ConstructionGate.tsx`) and the share image `public/og-image.jpg` — when that image changes, bump the `?v=`
+on its `og:image` URL in `index.html`, or Facebook and WhatsApp keep showing the old one. Then re-export the brochure.
 
 Languages: the hero keeps the owner's title and buttons exactly as written on the Bangla page (a Bangla–English mix
 with English buttons); its four highlights are Bangla there (ডেইলি কোয়ালিটি চেক · ফ্রেশ উপকরণ, ডেইলি সোর্সিং · কিচেন
@@ -161,8 +167,10 @@ arrow keys, Esc and swipe work). Add, remove or reword dishes in `src/content/ga
 An A4-landscape tri-fold (roll fold) in English, laid out after the owner's first concept and their reviews, in the
 logo's colours (orange #F36F21, black #231F20) with a warm cream, Jost set large, and the logo. Outside: *Before you
 decide* (solid orange, the flap behind the cover) · *Let's plan your office lunch* (cream, the back: QR code to the
-website, contact) · the cover (black, a close-up of a steaming lunch box in front of an orange disc); the flap's orange
-spills over the fold into the back's top corner, and one wave runs across both at the foot. Inside, on cream: *Built on
+website; phone, address, website, email and Facebook page) · the cover (black, a close-up of a steaming lunch box in
+front of an orange disc); the flap's orange spills over the fold into the back's top corner, and one wave runs across
+both at the foot. Where two panels meet, the left one's colours run on 0.6 mm under the right one, so each fold is one
+clean edge (no pale hairline, no notch in the wave). Inside, on cream: *Built on
 better ingredients* (bold headlines with a line of subtext, round icons, hairlines, over a wave of fresh produce) ·
 *From kitchen to office* (the kitchen photo across the whole panel, then four points) · *A reliable partner* (support
 and menus, then an orange band — shaped as in the concept — with a "Visit our kitchen & try a sample meal" card and a

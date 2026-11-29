@@ -4,12 +4,18 @@
  *   ==text==  → marker highlight that draws in on scroll
  */
 
+/** Contact details, used by the site and the brochure (print/brochure). The phone number is written in pairs
+    after the operator code: 01301 99 77 88. */
 export const CONTACT = {
-  phoneDisplay: { bn: "০১৭১১ ৪০০ ১৫১", en: "01711 400 151" },
-  phoneHref: "tel:+8801711400151",
-  phoneRaw: "01711400151",
+  phoneDisplay: { bn: "০১৩০১ ৯৯ ৭৭ ৮৮", en: "01301 99 77 88" },
+  phoneHref: "tel:+8801301997788",
+  phoneRaw: "01301997788",
   mapsHref: "https://www.google.com/maps/search/?api=1&query=17%2F5%20Kunipara%2C%20Tejgaon%2C%20Dhaka",
   website: "toblakitchen.com",
+  email: "sales@toblakitchen.com",
+  emailHref: "mailto:sales@toblakitchen.com",
+  /** the Facebook page: `display` is the short form shown on the site and the brochure */
+  facebook: { display: "fb.com/tobla.kitchen", href: "https://www.facebook.com/tobla.kitchen" },
   /** the tri-fold brochure (made by `npm run brochure`, see README › Brochure) */
   brochurePdf: "/brochure/tobla-kitchen-brochure.pdf",
   brochureFileName: "Tobla-Kitchen-Brochure.pdf",
@@ -323,7 +329,7 @@ export const site = {
     failure: {
       title: { bn: "দুঃখিত, এই মুহূর্তে এনকোয়ারি পাঠানো যায়নি।", en: "Sorry — we couldn't send your enquiry just now." },
       text: { bn: "সরাসরি কল করুন, অথবা একটু পরে আবার চেষ্টা করুন।", en: "Please call us directly, or try again in a moment." },
-      call: { bn: "কল করুন: ০১৭১১ ৪০০ ১৫১", en: "Call 01711 400 151" },
+      call: { bn: "কল করুন: ০১৩০১ ৯৯ ৭৭ ৮৮", en: "Call 01301 99 77 88" },
     },
   },
 
@@ -376,7 +382,6 @@ export const site = {
     },
     toForm: { bn: "এনকোয়ারি ফর্মে যান", en: "Go to the enquiry form" },
     direct: { bn: "সরাসরি যোগাযোগ", en: "Direct Contact" },
-    phone: { bn: "০১৭১১ ৪০০ ১৫১", en: "01711 400 151" },
     call: { bn: "কল করুন", en: "Call Now" },
     copy: { bn: "নম্বর কপি করুন", en: "Copy Number" },
     copied: { bn: "কপি হয়েছে!", en: "Copied!" },
@@ -387,6 +392,8 @@ export const site = {
     address: { bn: "১৭/৫ কুনিপাড়া, তেজগাঁও, ঢাকা", en: "17/5 Kunipara, Tejgaon, Dhaka" },
     map: { bn: "গুগল ম্যাপে দেখুন", en: "View on Google Maps" },
     webLabel: { bn: "ওয়েবসাইট", en: "Website" },
+    emailLabel: { bn: "ইমেইল", en: "Email" },
+    facebookLabel: { bn: "ফেসবুক", en: "Facebook" },
   },
 
   risks: {
@@ -489,6 +496,8 @@ export const site = {
       { id: "about", label: { bn: "আমাদের কথা", en: "About Us" } },
       { id: "contact", label: { bn: "যোগাযোগ", en: "Contact" } },
     ],
+    /** the Facebook link's name for screen readers (the link shows the icon and the page's short address) */
+    facebook: { bn: "ফেসবুকে তবলা কিচেন", en: "Tobla Kitchen on Facebook" },
     rights: { bn: "© ২০২৬ তবলা কিচেন। সর্বস্বত্ব সংরক্ষিত।", en: "© 2026 Tobla Kitchen. All rights reserved." },
     top: { bn: "উপরে যান", en: "Back to top" },
   },

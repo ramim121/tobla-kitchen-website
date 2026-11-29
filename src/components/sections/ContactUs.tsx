@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Globe, MapPin, Phone, UserRound, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
 
+import { FacebookIcon } from "../brand/Facebook";
 import { AnchorLink } from "../ui/AnchorLink";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
 import { langFor, useLang } from "../../lib/i18n";
 
-/** Section 10 — call us directly: phone (call / copy), contact person, kitchen address, website. */
+/** Section 10 — call us directly: phone (call / copy), contact person, kitchen address, website, email, Facebook. */
 export function ContactUs() {
   const { t } = useLang();
   const c = site.contactUs;
@@ -55,7 +56,7 @@ export function ContactUs() {
               {t(c.direct)}
             </p>
             <a href={CONTACT.phoneHref} className="mt-2 block whitespace-nowrap font-display text-[2rem] font-semibold leading-tight text-ink transition-colors hover:text-orange-600 sm:text-[2.4rem]">
-              {t(c.phone)}
+              {t(CONTACT.phoneDisplay)}
             </a>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:flex">
               <a
@@ -98,7 +99,26 @@ export function ContactUs() {
                 </a>
               </Row>
               <Row icon={Globe} label={t(c.webLabel)}>
-                <span className="block font-semibold text-ink">{CONTACT.website}</span>
+                <span lang="en" className="block font-semibold text-ink">
+                  {CONTACT.website}
+                </span>
+              </Row>
+              <Row icon={Mail} label={t(c.emailLabel)}>
+                <a href={CONTACT.emailHref} lang="en" className="font-semibold text-ink underline-offset-4 transition-colors hover:text-orange-700 hover:underline">
+                  {CONTACT.email}
+                </a>
+              </Row>
+              <Row icon={FacebookIcon} label={t(c.facebookLabel)}>
+                <a
+                  href={CONTACT.facebook.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  lang="en"
+                  className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 transition-colors hover:text-orange-700 hover:underline"
+                >
+                  {CONTACT.facebook.display}
+                  <ArrowUpRight className="size-4 text-orange-700" aria-hidden="true" />
+                </a>
               </Row>
             </ul>
           </div>
@@ -108,7 +128,10 @@ export function ContactUs() {
   );
 }
 
-function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+/** a lucide icon or one of the brand icons (src/components/brand) */
+type RowIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+
+function Row({ icon: Icon, label, children }: { icon: RowIcon; label: string; children: ReactNode }) {
   return (
     <li className="flex gap-4 py-5 last:pb-0">
       <Icon className="mt-0.5 size-5 shrink-0 text-orange-600" aria-hidden="true" />

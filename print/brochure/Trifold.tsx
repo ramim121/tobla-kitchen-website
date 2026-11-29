@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Globe,
   Leaf,
+  Mail,
   MapPin,
   MessageSquareText,
   Package,
@@ -17,8 +18,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { FacebookIcon } from "../../src/components/brand/Facebook";
 import { LogoMark, LogoWordmark } from "../../src/components/brand/Logo";
 import { BROCHURE_PANELS, SHEET_MM, type BrochurePanel, type BrochureSide } from "../../src/content/brochure";
+import { CONTACT } from "../../src/content/site";
 import { SkylineArt, SKYLINE } from "./Skyline";
 
 import mealBox from "./assets/meal-box.jpg";
@@ -133,7 +136,8 @@ function Item({ icon, title, children }: { icon: IconLike; title: ReactNode; chi
 
 /* ───────────────────────── Outside ───────────────────────── */
 
-/** Outside left — the flap that folds in: plan your office lunch, the QR code and contact details. */
+/** The back: plan your office lunch, the QR code and contact details (phone, web, email and Facebook from the
+    site's CONTACT, so the brochure and the site always agree). */
 function PlanPanel() {
   return (
     <>
@@ -151,7 +155,7 @@ function PlanPanel() {
         <div>
           <p className="qr-title">Visit Our Website</p>
           <p className="qr-text">Scan the QR code or visit</p>
-          <p className="qr-url">toblakitchen.com</p>
+          <p className="qr-url">{CONTACT.website}</p>
         </div>
       </div>
 
@@ -161,7 +165,7 @@ function PlanPanel() {
         <li>
           <Icon icon={Phone} className="dot" />
           <div>
-            <p className="contact-main">01711 400 151</p>
+            <p className="contact-main">{CONTACT.phoneDisplay.en}</p>
             <p className="contact-sub">Raihan Mahmud, GM Business Development</p>
           </div>
         </li>
@@ -171,7 +175,15 @@ function PlanPanel() {
         </li>
         <li>
           <Icon icon={Globe} className="dot" />
-          <p className="contact-main">toblakitchen.com</p>
+          <p className="contact-main">{CONTACT.website}</p>
+        </li>
+        <li>
+          <Icon icon={Mail} className="dot" />
+          <p className="contact-main">{CONTACT.email}</p>
+        </li>
+        <li>
+          <Icon icon={FacebookIcon} className="dot dot--brand" />
+          <p className="contact-main">{CONTACT.facebook.display}</p>
         </li>
       </ul>
     </>
@@ -188,15 +200,15 @@ const FOOT_WAVE = "M-3 167C25 161 70 172 97 182 112 188 128 199 141 213H-3Z";
 const FOOT_WAVE_DEEP = "M-3 190C25 185 52 197 84 213H-3Z";
 
 /**
- * The back's shapes: 100 × 216 mm (the panel + the bleed at the top and the foot). They reach 0.6 mm back over the
- * fold (the panel's decor box starts there, see trifold.css): two shapes that only touch at the fold leave a pale
- * hairline in PDF viewers, so the orange corner overlaps the flap's orange instead.
+ * The back's shapes: 100 × 216 mm (the panel + the bleed at the top and the foot), cut off exactly at the fold. They
+ * must not reach back over it: the tan wave would cut a notch into the flap's orange. The flap's colours run on under
+ * this panel instead (trifold.css), so these edges meet orange rather than paper — no pale hairline at the fold.
  */
 function PlanDecor() {
   return (
-    <svg className="art" viewBox="0 0 100 216" style={{ width: "100mm", height: "216mm", left: "0.6mm", top: `calc(var(--bleed) - ${BLEED}mm)` }} aria-hidden="true">
+    <svg className="art" viewBox="0 0 100 216" style={{ width: "100mm", height: "216mm", left: 0, top: `calc(var(--bleed) - ${BLEED}mm)` }} aria-hidden="true">
       {/* the flap's orange, spilling over the fold into the top corner */}
-      <path d="M-0.6 0H32C18 3 6 15 0 44H-0.6Z" fill="#F36F21" />
+      <path d="M0 0H32C18 3 6 15 0 44Z" fill="#F36F21" />
       {/* the foot wave, carried on from the flap in tan */}
       <path d={FOOT_WAVE} transform={`translate(-97 ${BLEED})`} fill="#EBDCC9" />
     </svg>
@@ -248,7 +260,6 @@ function DecidePanel() {
           </li>
         ))}
       </ul>
-      <p className="promise">Our own team eats the same food we serve you, every single day.</p>
     </>
   );
 }

@@ -232,12 +232,12 @@ async function toSection(page, id) {
   page = await open(b);
   const english = await page.evaluate((ids) => {
     // text people can see or hear: skip aria-hidden parts (e.g. the bots-only form field); the brand
-    // name (the logo is written in English) and the web address are allowed
+    // name (the logo is written in English) and the addresses (web, email, Facebook page) are allowed
     const words = (root) => {
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let text = "";
       for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest("[aria-hidden='true'], script, style")) text += ` ${n.textContent}`;
-      return text.replace(/toblakitchen\.com|Tobla Kitchen/g, "").match(/[A-Za-z]{2,}/g);
+      return text.replace(/sales@toblakitchen\.com|toblakitchen\.com|fb\.com\/tobla\.kitchen|Tobla Kitchen/g, "").match(/[A-Za-z]{2,}/g);
     };
     const out = [];
     for (const id of ids) {

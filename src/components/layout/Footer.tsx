@@ -1,8 +1,9 @@
 import { ArrowUp } from "lucide-react";
+import { FacebookIcon } from "../brand/Facebook";
 import { LogoLockup } from "../brand/Logo";
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
-import { site } from "../../content/site";
+import { CONTACT, site } from "../../content/site";
 import { langFor, useLang } from "../../lib/i18n";
 
 export function Footer() {
@@ -17,6 +18,15 @@ export function Footer() {
             <p lang={langFor(t(f.tagline))} className="mt-3 text-sm text-muted">
               {t(f.tagline)}
             </p>
+            <a
+              href={CONTACT.facebook.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t(f.facebook)}
+              className="mt-4 inline-flex size-10 items-center justify-center rounded-full border border-line text-ink/75 transition-colors hover:border-orange hover:text-orange-700"
+            >
+              <FacebookIcon className="size-[18px]" />
+            </a>
           </div>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[15px] text-ink/80">

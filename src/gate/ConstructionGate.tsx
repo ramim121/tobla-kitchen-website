@@ -444,8 +444,8 @@ export function ConstructionGate({ onUnlock, onUnlockStart }: GateProps) {
 
             <p className="mt-4 text-sm text-paper/70">
               <span className="font-medium">{t(copy.phonePrefix)}: </span>
-              <a href="tel:+8801711400151" className="font-semibold text-paper underline-offset-4 hover:underline">
-                {lang === "bn" ? "০১৭১১ ৪০০ ১৫১" : "01711 400 151"}
+              <a href="tel:+8801301997788" className="font-semibold text-paper underline-offset-4 hover:underline">
+                {lang === "bn" ? "০১৩০১ ৯৯ ৭৭ ৮৮" : "01301 99 77 88"}
               </a>
             </p>
           </div>
