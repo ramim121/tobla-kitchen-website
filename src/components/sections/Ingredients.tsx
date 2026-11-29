@@ -256,7 +256,7 @@ function IngredientCarousel() {
         <ul
           ref={track}
           data-ingredient-track
-          className="flex w-max gap-4 pb-8 pl-4 pt-1 will-change-transform sm:gap-5 sm:pl-6 lg:pl-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))]"
+          className="flex w-max gap-4 pb-8 pl-gutter pt-1 will-change-transform sm:gap-5"
         >
           {[0, 1].map((copy) =>
             items.map((it, i) => {

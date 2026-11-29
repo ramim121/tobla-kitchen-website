@@ -31,6 +31,12 @@
   --color-medium: #a8660f;
   --color-safe: #2e7d32;
 
+  /* the page is full width and fluid (Container): no max width, side padding that grows with the screen —
+     16 px on phones, ~52 px at 1440, 80 px from ~2200 px up (px-gutter, pl-gutter, …) */
+  --spacing-gutter: clamp(1rem, 3.6vw, 5rem);
+  /* one more breakpoint for full-width layouts on large monitors (in rem, so it sorts after 2xl) */
+  --breakpoint-3xl: 120rem;
+
   --font-sans: "Jost Variable", "Noto Sans Bengali Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Jost Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
 

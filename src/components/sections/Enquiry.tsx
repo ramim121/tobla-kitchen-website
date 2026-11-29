@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, ClipboardList, FileText, Loader2, PhoneCall, Utensils, type LucideIcon } from "lucide-react";
 
+import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
 import { dhakaToday, REQUIRED, SERVICE_AREAS, validateEnquiry, type EnquiryErrors, type EnquiryField } from "../../lib/enquiry";
@@ -155,7 +156,7 @@ export function Enquiry() {
   return (
     // follows the white about section: a hairline at the top, then the usual 48 / 80px padding
     <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="relative bg-paper pb-12 outline-none lg:pb-20">
-      <div className="mx-auto w-full max-w-[1264px] px-4 sm:px-6 lg:px-8">
+      <Container>
         <div className="border-t border-line pt-12 lg:pt-20">
           <div className="grid grid-cols-1 gap-y-10 lg:grid-cols-[45fr_55fr] lg:grid-rows-[auto_1fr] lg:gap-x-14">
             {/* left: heading + paragraph (phones: first) */}
@@ -317,7 +318,7 @@ export function Enquiry() {
             </ul>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

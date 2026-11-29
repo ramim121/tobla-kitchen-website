@@ -3,6 +3,8 @@
 Bangla-first marketing site for Tobla Kitchen, a corporate catering kitchen in Tejgaon, Dhaka.
 Live: https://www.toblakitchen.com (also https://tobla-kitchen.vercel.app)
 
+**Deploy:** push to `main`. Vercel builds `main` to production; every other branch gets a preview URL only.
+
 ## Stack
 React 19 · Vite 8 · Tailwind CSS 4 · motion (animations) · Lenis (smooth wheel scrolling) ·
 self-hosted fonts (Anek Bangla, Hind Siliguri, Jost) · lucide icons.
@@ -148,7 +150,15 @@ Prices are not shown on the site: visitors ask for a quote through the enquiry f
 
 ## Look
 A pure white page. Orange is an accent (headings, rules, icons, small buttons), never a section fill, and
-there are no dark sections. Tokens live in `src/index.css`:
+there are no dark sections.
+
+Full width and fluid: every section, the header and the footer sit in `Container` (`src/components/ui/Container.tsx`)
+— no max width, only a side gutter that grows with the screen (`--spacing-gutter`: 16 px on phones, ~52 px at 1440,
+80 px from ~2200 px; use `px-gutter` / `pl-gutter`). The ingredient slider starts at the gutter; the gallery adds
+columns on wide screens (4 from 1024 px, 5 from 1536, 6 from 1920 — the `3xl` breakpoint). Text blocks keep their
+own reading widths (`max-w-2xl` and so on).
+
+Tokens live in `src/index.css`:
 
 - `paper` `#FFFFFF` page · `mist` `#F6F6F7` light grey band between white sections · `line` `#E8E8EB`
   (top to bottom: white hero, grey trust, white ingredients, grey menu, white gallery, grey risks, then white;

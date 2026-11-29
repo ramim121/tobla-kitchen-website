@@ -12,7 +12,8 @@ import { requestSample } from "../../lib/enquiry-intent";
 import { langFor, useLang } from "../../lib/i18n";
 import { cx, EASE_OUT } from "../../lib/cx";
 
-const PHOTO_SIZES = "(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 92vw";
+/** the photo takes 55% of the full-width container on desktop (about half the screen) */
+const PHOTO_SIZES = "(min-width: 1024px) 52vw, 92vw";
 
 function loadPhoto(i: number) {
   const p = LUNCH_MENUS[i].photo;

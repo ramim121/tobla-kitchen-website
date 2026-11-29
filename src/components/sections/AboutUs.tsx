@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 
+import { Container } from "../ui/Container";
 import { item, stagger } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { site } from "../../content/site";
@@ -14,7 +15,7 @@ export function AboutUs() {
   return (
     // follows the white brochure: a hairline at the top, then the usual 48 / 80px padding (as the enquiry section)
     <section id="about" tabIndex={-1} aria-labelledby="about-title" className="relative bg-paper pb-12 outline-none lg:pb-20">
-      <div className="mx-auto w-full max-w-[1264px] px-4 sm:px-6 lg:px-8">
+      <Container>
         <div className="grid grid-cols-1 gap-10 border-t border-line pt-12 lg:grid-cols-2 lg:gap-16 lg:pt-20">
           <div>
             <SectionHeading size="md" eyebrow={a.eyebrow} title={a.title} titleId="about-title" />
@@ -53,7 +54,7 @@ export function AboutUs() {
             </motion.ol>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

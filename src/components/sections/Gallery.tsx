@@ -13,8 +13,9 @@ import { cx, EASE_OUT } from "../../lib/cx";
 
 type Filter = "all" | GalleryCategory;
 
-/** Tiles crop the 3:2 photo to 4:3, so they need ~1.13× their width — sizes says a little more. */
-const TILE_SIZES = "(min-width: 1024px) 340px, (min-width: 640px) 36vw, 56vw";
+/** Tiles crop the 3:2 photo to 4:3, so they need ~1.13× their width — sizes says a little more. The grid is full
+    width: 4 columns from 1024 px, 5 from 1536, 6 from 1920. */
+const TILE_SIZES = "(min-width: 1920px) 17vw, (min-width: 1536px) 20vw, (min-width: 1024px) 26vw, (min-width: 640px) 36vw, 56vw";
 
 const countOf = (f: Filter) => (f === "all" ? GALLERY.length : GALLERY.filter((i) => i.category === f).length);
 
@@ -79,7 +80,7 @@ export function Gallery() {
           {t(g.count).replace("{n}", num(items.length))}
         </p>
 
-        <motion.ul data-gallery-grid layout className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <motion.ul data-gallery-grid layout className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((item, i) => (
               <motion.li

@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Check, Copy, Globe, Mail, MapPin, Phone, UserRou
 
 import { FacebookIcon } from "../brand/Facebook";
 import { AnchorLink } from "../ui/AnchorLink";
+import { Container } from "../ui/Container";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
@@ -30,7 +31,7 @@ export function ContactUs() {
   const know = t(c.knowTitle);
   return (
     <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="relative bg-linen py-12 outline-none lg:py-20">
-      <div className="mx-auto grid w-full max-w-[1264px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16 lg:px-8">
+      <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
         <div>
           <SectionHeading size="md" eyebrow={c.eyebrow} title={c.title} lead={c.lead} titleId="contact-title" />
           <Reveal delay={0.05} className="mt-8 max-w-xl border-t border-line pt-6">
@@ -123,7 +124,7 @@ export function ContactUs() {
             </ul>
           </div>
         </Reveal>
-      </div>
+      </Container>
     </section>
   );
 }
