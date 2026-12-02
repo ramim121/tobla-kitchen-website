@@ -1,11 +1,12 @@
 /* Tobla Kitchen tri-fold — print styles, after the owner's first concept and review. Sizes in mm and pt;
-   type is set large, for reading in hand. Colours: the logo's orange and black, with a warm cream. */
+   type is set large, for reading in hand. Colours: the logo's orange and black, with a light cream. */
 
 :root {
   --ink: #231f20;
   --orange: #f36f21;
-  --cream: #f7efe5; /* outside left, inside left and right */
-  --cream-light: #fbf7f1; /* inside middle */
+  /* the owner's December 2026 version whitens the cream: every cream panel is now the light one */
+  --cream: #fbf7f1; /* the back (outside middle), inside left and right */
+  --cream-light: #fbf7f1; /* inside middle (the kitchen photo fades into it: CREAM_LIGHT in prepare-assets.py) */
   --peach: #fde3cc; /* icon tiles on cream */
   --rule: #e4d4c1; /* dividers on cream */
   --text: #231f20;
@@ -421,13 +422,6 @@ img {
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: #ffffff;
-}
-.cover-lead {
-  margin-top: 6mm;
-  max-width: 76mm;
-  font-size: 12.5pt;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.88);
 }
 
 /* ───────────────────────── Inside · Built on better ingredients ───────────────────────── */

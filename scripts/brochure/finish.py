@@ -32,7 +32,7 @@ PANEL_W = 520
 PANELS = [("panel-cover", 0, 197, 100), ("panel-decide", 0, 0, 97), ("panel-kitchen", 1, 100, 100)]
 
 INFO = {
-    "/Title": "Tobla Kitchen — Corporate Lunch, Professionally Managed",
+    "/Title": "Tobla Kitchen — Corporate Lunch, Professionally",
     "/Author": "Tobla Kitchen",
     "/Subject": "Tri-fold brochure (A4 landscape): corporate office lunch in Dhaka",
     "/Keywords": "Tobla Kitchen, corporate catering, office lunch, Dhaka, brochure",

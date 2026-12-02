@@ -82,8 +82,8 @@ export const site = {
       { bn: "দিনে ৫,০০০ মিল পর্যন্ত ক্যাপাসিটি", en: "Up to 5,000 Meals/Day Capacity" },
     ],
     plateAlt: {
-      bn: "দুপুরের খাবারের টেবিল: সাদা ভাত, মুরগির তরকারি, রুই মাছ, ডাল আর সবজি",
-      en: "A lunch table with rice, chicken curry, rui fish, dal and vegetables",
+      bn: "ওপর থেকে দেখা এক প্লেট পোলাও, মুরগির রোস্ট, ডিম, গরুর মাংস ভুনা আর সালাদ",
+      en: "A plate of polao, chicken roast, egg, beef bhuna and salad, seen from above",
     },
   },
 
@@ -458,7 +458,7 @@ export const site = {
     },
     preview: { bn: "ব্রোশিওর দেখুন", en: "Preview brochure" },
     download: { bn: "ডাউনলোড (PDF)", en: "Download PDF" },
-    meta: { bn: "A4 ট্রাই-ফোল্ড · ২ পাতা · PDF, ১.৩ এমবি · ইংরেজিতে লেখা", en: "A4 tri-fold · 2 pages · PDF, 1.3 MB · in English" },
+    meta: { bn: "A4 ট্রাই-ফোল্ড · ২ পাতা · PDF, ১.১ এমবি · ইংরেজিতে লেখা", en: "A4 tri-fold · 2 pages · PDF, 1.1 MB · in English" },
     /** the files a print shop or designer needs */
     files: { bn: "প্রিন্টের ফাইল", en: "For printing" },
     printPdf: { bn: "প্রিন্ট-রেডি PDF", en: "Print-ready PDF" },

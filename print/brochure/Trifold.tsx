@@ -6,7 +6,6 @@ import {
   ClipboardList,
   Globe,
   Leaf,
-  Mail,
   MapPin,
   MessageSquareText,
   Package,
@@ -41,6 +40,7 @@ export type Mode = "trim" | "print";
 
 const BLEED = 3; // mm, print mode
 const SLUG = 12; // mm from the page edge to the trim, print mode
+const COVER_PHOTO_TOP_MM = 68.8; // the cover photo's top edge, from the trim top — keep in step with prepare-assets.py
 
 /* ───────────────────────── Icons ───────────────────────── */
 
@@ -136,8 +136,8 @@ function Item({ icon, title, children }: { icon: IconLike; title: ReactNode; chi
 
 /* ───────────────────────── Outside ───────────────────────── */
 
-/** The back: plan your office lunch, the QR code and contact details (phone, web, email and Facebook from the
-    site's CONTACT, so the brochure and the site always agree). */
+/** The back: plan your office lunch, the QR code and contact details (phone, web and Facebook from the site's
+    CONTACT, so the brochure and the site always agree; the owner's December 2026 version leaves the email out). */
 function PlanPanel() {
   return (
     <>
@@ -173,10 +173,6 @@ function PlanPanel() {
         <li>
           <Icon icon={Globe} className="dot" />
           <p className="contact-main">{CONTACT.website}</p>
-        </li>
-        <li>
-          <Icon icon={Mail} className="dot" />
-          <p className="contact-main">{CONTACT.email}</p>
         </li>
         <li>
           <Icon icon={FacebookIcon} className="dot dot--brand" />
@@ -274,7 +270,8 @@ function DecideDecor() {
   );
 }
 
-/** Outside right — the front cover, black, with the lunch box below the words. */
+/** Outside right — the front cover, black, with the lunch box below the words (the owner's December 2026 version:
+    the photo starts right under "Professionally", so the cover has no third line or lead). */
 function CoverPanel() {
   return (
     <>
@@ -285,30 +282,25 @@ function CoverPanel() {
       <h1 className="cover-title">
         Corporate Lunch,
         <br />
-        <em>
-          Professionally
-          <br />
-          Managed.
-        </em>
+        <em>Professionally</em>
       </h1>
-      <p className="cover-lead">Reliable, hygienic and nutritious lunch service for your office.</p>
     </>
   );
 }
 
 /**
- * The steaming lunch box, close up: one SVG in mm. The photo already holds everything (prepare-assets.py): its
- * black matches the cover, its top fades into it so the steam rises out of the page, and the orange disc sits
- * behind the box with the steam in front of it. 108 mm wide: its right edge on the bleed, 5 mm cut off at the
- * fold, and its foot runs off the bottom, so the box is never shown whole. An SVG, not stacked boxes:
- * Chromium splits boxes that cross the page edge when printing.
+ * The steaming lunch box, close up: one SVG in mm. The photo is the owner's (prepare-assets.py): its black matches
+ * the cover and its top fades into it, so the steam rises out of the page. It fills the cover from the fold to the
+ * bleed on the right and from 68.8 mm down to the bleed at the foot; the bleed strips are its own edges, mirrored.
+ * An SVG, not stacked boxes: Chromium splits boxes that cross the page edge when printing.
  */
 function CoverMealBox() {
-  const W = 108; // keep in step with MEAL_BOX_WIDTH_MM in prepare-assets.py
-  const H = W * 1.5; // the photo is 2:3
+  const TOP = COVER_PHOTO_TOP_MM;
+  const W = 100 + BLEED;
+  const H = SHEET_MM.h - TOP + BLEED;
   return (
-    <svg className="art" viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}mm`, height: `${H}mm`, left: "-5mm", top: "calc(var(--bleed) + 66mm)" }} aria-hidden="true">
-      <image href={mealBox} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+    <svg className="art" viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}mm`, height: `${H}mm`, left: 0, top: `calc(var(--bleed) + ${TOP}mm)` }} aria-hidden="true">
+      <image href={mealBox} width={W} height={H} preserveAspectRatio="xMinYMin slice" />
     </svg>
   );
 }

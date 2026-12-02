@@ -28,14 +28,17 @@ import brochureKitchen from "../assets/brochure/panel-kitchen.webp";
 
 import type { L } from "../lib/i18n";
 
-/** The hero's round, top-down plate (square image, shown inside a circle). */
+/**
+ * The hero's round, top-down plate: the owner's photo of the polao platter, cut square around its plate
+ * (scripts/export-hero-plate.py) and shown inside a circle. The hero's alt text is site.hero.plateAlt.
+ */
 export const PLATES = {
   hero: {
     small: heroS,
     large: heroL,
     alt: {
-      bn: "দুপুরের খাবারের টেবিল: সাদা ভাত, মুরগির তরকারি, রুই মাছ, ডাল আর সবজি",
-      en: "A lunch table with rice, chicken curry, rui fish, dal and vegetables",
+      bn: "ওপর থেকে দেখা এক প্লেট পোলাও, মুরগির রোস্ট, ডিম, গরুর মাংস ভুনা আর সালাদ",
+      en: "A plate of polao, chicken roast, egg, beef bhuna and salad, seen from above",
     } as L,
   },
 } as const;

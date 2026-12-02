@@ -1,25 +1,30 @@
 """Prepare the tri-fold brochure's print images and QR code (print/brochure/assets/).
 
 The brochure is laid out in print/brochure/ and exported by scripts/brochure/export.mjs.
-Run this first, only when a photo or the QR link changes (needs Pillow, numpy and segno):
+Run this first, only when a photo or the QR link changes, with just the photos that changed (needs Pillow and
+numpy; --qr needs segno):
 
     pip install pillow numpy segno
-    python3 scripts/brochure/prepare-assets.py --meal-box meal-box.png \\
-        --kitchen kitchen.png --ingredients ingredients.png
+    python3 scripts/brochure/prepare-assets.py --meal-box cover-photo.png \\
+        --kitchen kitchen.png --ingredients ingredients.png --qr
 
-The three photos were generated with the OpenAI image tool (no real photos of these exist yet);
-swap in real ones with the same framing when there are some:
-  --meal-box     the cover: a close-up of a black compartment lunch box on a black ground, cut off by the
-                 bottom and right edges, steam rising on the right (1024x1536)
+The photos:
+  --meal-box     the cover's photo, framed as it fills the cover below the title: from the fold to the right edge
+                 and from COVER_PHOTO_TOP_MM down to the foot (100 x 141.2 mm, any resolution). The current one is
+                 the owner's (December 2026): a close-up of a steaming black compartment lunch box on a black
+                 ground, cut out of their outside page (a 1600 x 1131 render of the A4 side) at the box
+                 (1062, 371, 1600, 1131).
   --kitchen      "From Kitchen to Office": cooks in hairnets, masks and gloves (1536x1024)
   --ingredients  "Built on Better Ingredients": fresh produce and whole spices on dark slate (1536x1024)
+The kitchen and ingredients photos were generated with the OpenAI image tool (no real photos of these exist yet);
+swap in real ones with the same framing when there are some.
 
 Writes (JPEG, so Chromium embeds them as-is and the PDF stays small)
-  print/brochure/assets/meal-box.jpg      black shifted to the cover's #231F20, the top fading into it, and the
-                                          orange disc drawn in behind the box with the steam in front of it
+  print/brochure/assets/meal-box.jpg      black shifted to the cover's #231F20 and the top fading into it, with the
+                                          3 mm bleed on the right and at the foot (the photo's edges, mirrored)
   print/brochure/assets/kitchen.jpg       foot fading into the middle panel's #FBF7F1
   print/brochure/assets/ingredients.jpg   as it is (the layout cuts it with a wave)
-  print/brochure/assets/qr.svg            QR code for the website (vector)
+  print/brochure/assets/qr.svg            QR code for the website (vector), with --qr
 Everything is baked into the photos — no PDF transparency — so every viewer and print shop sees the same
 seamless edges.
 """
@@ -34,18 +39,15 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "print", "brochure", "assets")
 
 INK = np.array([0x23, 0x1F, 0x20], dtype=np.float32)  # the cover (logo black)
-ORANGE = np.array([0xF3, 0x6F, 0x21], dtype=np.float32)  # logo orange
 CREAM_LIGHT = np.array([0xFB, 0xF7, 0xF1], dtype=np.float32)  # inside middle panel
 LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
-# The cover photo is placed 108 mm wide, its top 66 mm down the cover (Trifold.tsx › CoverMealBox). The orange
-# disc behind the box: centre and radius in mm from the photo's top-left, drawn only above the box's back rim
-# (a line through two points, in pixels of this photo) so the box stays in front of it.
-MEAL_BOX_WIDTH_MM = 108
-DISC_MM = (117, 46, 30)
-BOX_RIM_PX = ((780, 606), (1024, 616))
-STEAM_FADE = 0.2  # the top fifth fades into the cover's black, so the steam rises out of the page
-STEAM_BOOST = 1.6  # the steam above the box, made a little stronger so it reads in print
+# The cover photo fills the cover below the title, as in the owner's December 2026 version: 100 mm wide from the
+# fold, from 68.8 mm down to the foot (Trifold.tsx › CoverMealBox, COVER_PHOTO_TOP_MM).
+COVER_PHOTO_TOP_MM = 68.8
+COVER_PHOTO_MM = (100, 210 - COVER_PHOTO_TOP_MM)
+BLEED_MM = 3
+TOP_FADE = 0.04  # the top 4 % fades into the cover's black, so the photo has no edge where it starts
 
 # Scanning the QR code opens the website.
 QR_URL = "https://www.toblakitchen.com"
@@ -82,27 +84,18 @@ def fade(px, color, start, end):
 def meal_box(path):
     px = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
     h, w, _ = px.shape
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    (x0, y0), (x1, y1) = BOX_RIM_PX
-    rim = y0 + (xx - x0) * (y1 - y0) / (x1 - x0)  # the box's back rim, carried across the photo
-    # the black ground (sampled in the top-left corner, where there is no steam) becomes the cover's black with
+    if abs(w / h - COVER_PHOTO_MM[0] / COVER_PHOTO_MM[1]) > 0.01:
+        raise SystemExit(f"--meal-box should be framed {COVER_PHOTO_MM[0]} x {COVER_PHOTO_MM[1]:.1f} mm; got {w}x{h} px")
+    # the black ground (sampled near the top-left corner, where there is no steam) becomes the cover's black with
     # a screen blend, which keeps the steam's contrast (shifting only the dark pixels would halve it)
-    ground = ground_color(px, [(20, 20, 200, 200)])
+    ground = ground_color(px, [(4, 4, w // 4, h // 30)])
     px = np.clip((px - ground) / (255 - ground), 0, 1) * 255
     px = 255 - (255 - px) * (255 - INK) / 255
-    # make the steam above the box read clearly, then fade the top into the cover's black
-    steam = np.clip(px - INK, 0, None)
-    above = 1 - smoothstep(rim - 30, rim - 4, yy)
-    px = px + (STEAM_BOOST - 1) * steam * above[..., None]
-    px = fade(px, INK, 0.0, STEAM_FADE)
-    # the orange disc behind the box: whatever lies above the black (the steam) is added on top of the orange
-    s = w / MEAL_BOX_WIDTH_MM
-    cx, cy, r = (v * s for v in DISC_MM)
-    inside = np.clip(r - np.hypot(xx - cx, yy - cy) + 0.5, 0, 1)
-    cover = (inside * (1 - smoothstep(rim - 8, rim, yy)))[..., None]
-    steam = np.clip(px - INK, 0, None)
-    px = px * (1 - cover) + cover * np.clip(ORANGE + steam, 0, 255)
-    save_jpeg(to_image(px), "meal-box.jpg")
+    px = fade(px, INK, 0.0, TOP_FADE)
+    # the bleed on the right and at the foot: the photo's own edges, mirrored (cut off when trimmed)
+    b = round(BLEED_MM * w / COVER_PHOTO_MM[0])
+    px = np.pad(px, ((0, b), (0, b), (0, 0)), mode="symmetric")
+    save_jpeg(to_image(px), "meal-box.jpg", quality=92)
 
 
 def kitchen(path):
@@ -145,16 +138,23 @@ def qr():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--meal-box", required=True, help="the cover's lunch-box photo")
-    ap.add_argument("--kitchen", required=True, help="the kitchen photo")
-    ap.add_argument("--ingredients", required=True, help="the fresh-ingredients photo")
+    ap.add_argument("--meal-box", help="the cover's lunch-box photo, framed as it fills the cover below the title")
+    ap.add_argument("--kitchen", help="the kitchen photo")
+    ap.add_argument("--ingredients", help="the fresh-ingredients photo")
+    ap.add_argument("--qr", action="store_true", help="make the QR code for the website")
     args = ap.parse_args()
+    if not (args.meal_box or args.kitchen or args.ingredients or args.qr):
+        ap.error("nothing to do: give the photos that changed, or --qr")
     os.makedirs(OUT, exist_ok=True)
     print(f"→ {os.path.relpath(OUT, ROOT)}")
-    meal_box(args.meal_box)
-    kitchen(args.kitchen)
-    ingredients(args.ingredients)
-    qr()
+    if args.meal_box:
+        meal_box(args.meal_box)
+    if args.kitchen:
+        kitchen(args.kitchen)
+    if args.ingredients:
+        ingredients(args.ingredients)
+    if args.qr:
+        qr()
 
 
 if __name__ == "__main__":

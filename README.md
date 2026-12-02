@@ -66,8 +66,8 @@ The numbers are the owner's brief (code comments and checks use them too).
 
 1. **Hero** — "Office Lunch-এ একদিন ভালো খাবার যথেষ্ট না। / Consistency matters.", *Request Free Sample* and
    *Get Corporate Quote* side by side (both open the enquiry form; the first ticks "free sample first"), four
-   highlights in two columns (Bangla on the Bangla page). The plate photo is waiting to be replaced with the
-   owner's new image.
+   highlights in two columns (Bangla on the Bangla page). The plate is the owner's photo, on its own (no rings or
+   orange disc behind it, as they asked), and turns slowly as the page scrolls.
 2. **Trust** (`#trust`) — "Don't just take our word for it": visit the kitchen, understand the standards, taste first.
 3. **Ingredients** (`#ingredients`) — eight cards sliding to the left in a loop (pause on hover/keyboard focus,
    drag or swipe, ‹ › and pause buttons; still for reduced motion). *View Supplier Documents* points at the
@@ -131,9 +131,9 @@ All copy lives in `src/content/` as Bangla/English pairs (`{ bn, en }`):
 | `gallery.ts` | the kitchen gallery: each dish's photo, category, name, description and alt text |
 
 The phone number is written in pairs after the operator code: 01301 99 77 88 (০১৩০১ ৯৯ ৭৭ ৮৮). Besides `CONTACT`, it
-appears in `index.html` (share text, structured data, the no-JavaScript line), the construction gate
-(`src/gate/ConstructionGate.tsx`) and the share image `public/og-image.jpg` — when that image changes, bump the `?v=`
-on its `og:image` URL in `index.html`, or Facebook and WhatsApp keep showing the old one. Then re-export the brochure.
+appears in `index.html` (share text, structured data, the no-JavaScript line) and the construction gate
+(`src/gate/ConstructionGate.tsx`). The brochure and the share image take it from `CONTACT`: after changing it,
+re-export both (`npm run brochure`, `npm run share-image` — see *Share image*).
 
 Languages: the hero keeps the owner's title and buttons exactly as written on the Bangla page (a Bangla–English mix
 with English buttons); its four highlights are Bangla there (ডেইলি কোয়ালিটি চেক · ফ্রেশ উপকরণ, ডেইলি সোর্সিং · কিচেন
@@ -175,10 +175,12 @@ arrow keys, Esc and swipe work). Add, remove or reword dishes in `src/content/ga
 
 ## Brochure
 An A4-landscape tri-fold (roll fold) in English, laid out after the owner's first concept and their reviews, in the
-logo's colours (orange #F36F21, black #231F20) with a warm cream, Jost set large, and the logo. Outside: *Before you
+logo's colours (orange #F36F21, black #231F20) with a light cream (#FBF7F1, whitened in the owner's December 2026
+version), Jost set large, and the logo. Outside: *Before you
 decide* (solid orange, the flap behind the cover) · *Let's plan your office lunch* (cream, the back: QR code to the
-website; phone, address, website, email and Facebook page) · the cover (black, a close-up of a steaming lunch box in
-front of an orange disc); the flap's orange spills over the fold into the back's top corner, and one wave runs across
+website; phone, address, website and Facebook page — no email since the owner's December 2026 version) · the cover
+(black: *Corporate Lunch, Professionally*, then the owner's close-up of a steaming lunch box from 68.8 mm down to the
+foot); the flap's orange spills over the fold into the back's top corner, and one wave runs across
 both at the foot. Where two panels meet, the left one's colours run on 0.6 mm under the right one, so each fold is one
 clean edge (no pale hairline, no notch in the wave). Inside, on cream: *Built on
 better ingredients* (bold headlines with a line of subtext, round icons, hairlines, over a wave of fresh produce) ·
@@ -190,16 +192,17 @@ skyline).
   positions live in `src/content/brochure.ts`, shared with the site's viewer: the flap that folds in is 97 mm wide,
   the other panels 100 mm. Preview it with `npm run dev`, then open `/print/brochure/` (add `?mode=print` for the
   bleed and marks). It is not part of the site build.
-- **Photos:** `print/brochure/assets/` — the cover's lunch box, the kitchen and the fresh ingredients (all generated with
-  the OpenAI image tool — swap in real photos with the same framing when there are some), and the QR code, which opens
-  the website (`https://www.toblakitchen.com`). The cover's black, its fade, the steam and the orange disc behind the
-  box are baked into the photo, and the kitchen photo's fade too (no PDF transparency, so every viewer and print shop
-  sees the same seamless edges); the produce wave is a vector clip. Re-make them with
-  `python3 scripts/brochure/prepare-assets.py --meal-box <photo> --kitchen <photo> --ingredients <photo>` (the disc's
-  position and the box's rim are constants at the top of that script, for the current cover photo).
+- **Photos:** `print/brochure/assets/` — the cover's lunch box (the owner's, cut out of their December 2026 brochure
+  image: only about 137 dpi in print, so swap in the original photo when there is one), the kitchen and the fresh
+  ingredients (generated with the OpenAI image tool — swap in real photos with the same framing when there are some),
+  and the QR code, which opens the website (`https://www.toblakitchen.com`). The cover photo's black is matched to the
+  cover's and its top edge fades into it, and the kitchen photo's fade is baked in too (no PDF transparency, so every
+  viewer and print shop sees the same seamless edges); the produce wave is a vector clip. Re-make a photo with
+  `python3 scripts/brochure/prepare-assets.py --meal-box <photo>` (or `--kitchen`, `--ingredients`; `--qr` for the
+  QR code), giving only what changed.
 - **Export:** `npm run brochure` (Chromium, poppler's `pdftocairo`, Python with Pillow and pikepdf) writes
   - `public/brochure/tobla-kitchen-brochure.pdf` — A4, 2 pages, real text in embedded Jost, photos at 240–300 dpi
-    (about 1.3 MB): the main download
+    (the cover's about 137), about 1.1 MB: the main download
   - `public/brochure/tobla-kitchen-brochure-print.pdf` — for a print shop: 3 mm bleed, crop and fold marks,
     TrimBox and BleedBox set
   - `public/brochure/tobla-kitchen-brochure-{outside,inside}.svg` — vector artwork, one file per side (297 × 210 mm,
@@ -214,6 +217,18 @@ skyline).
   time, in reading order), *Download PDF*, and the print files (print-ready PDF and the two SVGs). Links that name a
   section (`/#enquiry`) scroll to it once the page has rendered (`useScrollToHashOnLoad` in `src/lib/smooth-scroll.ts`).
 
+## Share image
+`public/og-image.jpg` (1200 × 630) is the picture Facebook, WhatsApp, LinkedIn and X show when someone shares the
+site: the logo, the page title on two lines, the promise and the phone number, with the hero's plate on the right (on
+its own, as in the hero). `print/share-image/` draws it (preview: `npm run dev`, then open `/print/share-image/`) and
+`npm run share-image` saves it (Chromium, Python with Pillow); the script stops if the fonts didn't load or the file
+passes 300 KB, as WhatsApp can leave out larger previews. It takes the plate photo and the phone number from the
+site's content, so re-run it after changing either.
+
+After saving a new image, bump the `?v=` on `og:image` in `index.html`: Facebook and WhatsApp cache preview images by
+URL. Facebook also keeps its copy of the page for a while; to refresh it at once, paste the site's address into
+Facebook's Sharing Debugger (developers.facebook.com/tools/debug) and press *Scrape Again*.
+
 ## Language
 Bangla is the default. The toggle at the top switches to English; the choice is remembered, and
 `?lang=en` opens the English version directly.
@@ -224,8 +239,10 @@ Bangla is the default. The toggle at the top switches to English; the choice is 
   ones listed in `scripts/export-photos.py` and run `python3 scripts/export-photos.py --src <folder>`
   (needs Pillow) to re-create the WebP files below.
 - `src/assets/gallery/<dish>-{720,1200,1600}.webp` — the gallery photos (full 3:2 frame; tiles crop to 4:3).
-- `src/assets/food/plate-hero-*.webp` — the hero's top-down plate (real dish photos composed on slate) until the owner's
-  new hero image arrives; `dish-roast-520.webp` is used only by the construction gate.
+- `src/assets/food/plate-hero-{960,560}.webp` — the hero's plate: the owner's top-down photo of a polao platter, cut
+  square around the plate by `python3 scripts/export-hero-plate.py --src <photo>` (needs Pillow and numpy; it finds the
+  round plate and keeps a ring of the photo's slate around it). The construction gate and the share image use it too;
+  `dish-roast-520.webp` is used only by the construction gate.
 - `src/assets/ingredients/<key>-{560,840}.webp` — the raw-ingredient photos on the sliding cards (3:2): generated with
   the OpenAI image tool in the photographer's style (slate, leaves, wood) as stand-ins; replace them with real
   sourcing photos when there are some.

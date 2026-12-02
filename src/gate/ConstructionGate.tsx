@@ -570,7 +570,7 @@ function FoodHero({ plateRef, trust, seal }: { plateRef: RefObject<HTMLDivElemen
       {/* the plate photo — the steam rises from here */}
       <div
         ref={plateRef}
-        className="absolute inset-[6%] overflow-hidden rounded-full bg-[#5b5d63] shadow-[0_44px_90px_-30px_rgba(0,0,0,0.95)] ring-1 ring-paper/15"
+        className="absolute inset-[6%] overflow-hidden rounded-full bg-[#545356] shadow-[0_44px_90px_-30px_rgba(0,0,0,0.95)] ring-1 ring-paper/15"
       >
         <img
           src={plateHeroS}
@@ -579,7 +579,7 @@ function FoodHero({ plateRef, trust, seal }: { plateRef: RefObject<HTMLDivElemen
           alt=""
           fetchPriority="high"
           draggable={false}
-          className="h-full w-full scale-[1.07] object-cover"
+          className="h-full w-full scale-[1.01] object-cover"
         />
       </div>
 

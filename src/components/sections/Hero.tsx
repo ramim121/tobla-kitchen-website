@@ -4,7 +4,6 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
-import { TablaRings } from "../ui/TablaRings";
 import { item, stagger } from "../ui/Reveal";
 import { site } from "../../content/site";
 import { PLATES, plateSrcSet } from "../../content/images";
@@ -21,7 +20,6 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const plateRotate = useTransform(scrollYProgress, [0, 1], [0, 34]);
-  const ringsRotate = useTransform(scrollYProgress, [0, 1], [0, -28]);
   const visualY = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
   const accent = t(site.hero.titleAccent);
@@ -94,7 +92,7 @@ export function Hero() {
           </motion.ul>
         </motion.div>
 
-        <HeroVisual plateRotate={plateRotate} ringsRotate={ringsRotate} y={visualY} />
+        <HeroVisual plateRotate={plateRotate} y={visualY} />
       </Container>
     </section>
   );
@@ -126,12 +124,27 @@ function BrushUnderline() {
 
 type VisualProps = {
   plateRotate: MotionValue<number>;
-  ringsRotate: MotionValue<number>;
   y: MotionValue<number>;
 };
 
-/** The plate on tabla rings. (The owner will supply a new photo for this spot.) */
-function HeroVisual({ plateRotate, ringsRotate, y }: VisualProps) {
+/**
+ * The plate's soft shadow, drawn as a gradient that scales with the plate: the shadow `box-shadow: 0 44px 90px -34px
+ * rgb(35 31 32 / 0.6)` cast under the 475 px desktop plate, measured at each distance from its centre (0.19 of the
+ * plate's radius below the plate's; the gradient reaches 1.35 radii). A blurred box-shadow this large can leave seams
+ * between raster tiles on high-density screens, which the orange disc used to hide. Inside 60% it is under the plate.
+ */
+const PLATE_SHADOW =
+  "radial-gradient(closest-side, rgb(35 31 32 / 0.41) 54%, rgb(35 31 32 / 0.327) 60%, rgb(35 31 32 / 0.275) 63.5%, " +
+  "rgb(35 31 32 / 0.219) 67%, rgb(35 31 32 / 0.165) 70.5%, rgb(35 31 32 / 0.12) 74%, rgb(35 31 32 / 0.076) 78%, " +
+  "rgb(35 31 32 / 0.045) 82%, rgb(35 31 32 / 0.026) 86%, rgb(35 31 32 / 0.011) 90%, rgb(35 31 32 / 0.005) 95%, " +
+  "rgb(35 31 32 / 0) 100%)";
+
+/**
+ * The owner's plate photo, on its own (no rings or orange offset disc behind it — the owner prefers it plain). The
+ * photo is cut square around its round plate (scripts/export-hero-plate.py), so the circle shows the whole plate with
+ * a ring of the photo's slate around it, and the plate spins about its own centre as the page scrolls.
+ */
+function HeroVisual({ plateRotate, y }: VisualProps) {
   const { t } = useLang();
   return (
     <motion.div style={{ y }} className="relative mx-auto w-full max-w-[min(520px,86vw)] lg:max-w-[540px]">
@@ -141,14 +154,10 @@ function HeroVisual({ plateRotate, ringsRotate, y }: VisualProps) {
         animate={{ opacity: 1, scale: 1, rotate: 0 }}
         transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.15 }}
       >
-        <motion.div style={{ rotate: ringsRotate }} className="absolute -inset-[7%]">
-          <TablaRings className="size-full" />
-        </motion.div>
-
-        {/* offset orange disc, like the screen-print offset in the logo */}
-        <div aria-hidden="true" className="absolute inset-[6%] translate-x-[3.2%] translate-y-[3.6%] rounded-full bg-orange" />
-
-        <div className="absolute inset-[6%] overflow-hidden rounded-full bg-[#5b5d63] shadow-[0_44px_90px_-34px_rgba(35,31,32,0.6)] ring-1 ring-ink/10">
+        {/* the shadow (PLATE_SHADOW): 118.8% = 2 × 1.35 plate radii; centred 0.19 radius below the plate */}
+        <div aria-hidden="true" className="absolute -left-[9.4%] -top-[1.25%] size-[118.8%]" style={{ background: PLATE_SHADOW }} />
+        {/* the photo's slate behind it, so no seam shows at the rim while it turns */}
+        <div className="absolute inset-[6%] overflow-hidden rounded-full bg-[#545356] ring-1 ring-ink/10">
           <motion.img
             src={PLATES.hero.large}
             srcSet={plateSrcSet("hero")}
@@ -160,7 +169,7 @@ function HeroVisual({ plateRotate, ringsRotate, y }: VisualProps) {
             decoding="async"
             draggable={false}
             style={{ rotate: plateRotate }}
-            className="size-full scale-[1.07] object-cover"
+            className="size-full scale-[1.01] object-cover"
           />
         </div>
       </motion.div>
