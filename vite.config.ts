@@ -9,7 +9,7 @@ const GATE_HTML: [string | RegExp, string][] = [
   // start from the gate's entry; the site downloads only after unlock
   ['src="/src/main.tsx"', 'src="/src/gate/main.tsx"'],
   // paint dark before JS runs, inline so the gate can hand the light colours back on unlock
-  [/<html lang="bn">/, `<html lang="bn" style="background: ${GATE_BG}">`],
+  [/<html lang="(\w+)">/, `<html lang="$1" style="background: ${GATE_BG}">`],
   [/<body>/, `<body style="background: ${GATE_BG}">`],
   [/(<meta name="theme-color" content=")[^"]*(")/, `$1${GATE_BG}$2`],
 ];

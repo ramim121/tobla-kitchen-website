@@ -18,17 +18,24 @@ const BENGALI = /[ঀ-৿]/;
  */
 export const langFor = (s: string): "en" | undefined => (BENGALI.test(s) ? undefined : "en");
 
+/**
+ * The site is English-only for now. The Bangla text stays in the content files (every string is still a pair) and the
+ * Bangla page still works at `?lang=bn`, but nothing links to it: the language toggle (LangToggle) is left out of the
+ * header. To bring Bangla back, put <LangToggle /> back in Header.tsx (desktop bar and mobile menu), decide the default
+ * here and in index.html (`lang`, title, description, og tags), and see README › Language.
+ */
+const DEFAULT_LANG: Lang = "en";
+
 function readInitialLang(): Lang {
-  if (typeof window === "undefined") return "bn";
-  const fromUrl = new URLSearchParams(window.location.search).get("lang");
-  if (fromUrl === "bn" || fromUrl === "en") return fromUrl;
+  if (typeof window === "undefined") return DEFAULT_LANG;
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "bn" || saved === "en") return saved;
+    // the choice the toggle used to save (every earlier visit saved "bn", the old default): no longer followed
+    window.localStorage.removeItem(STORAGE_KEY);
   } catch {
-    /* storage can be blocked — Bangla is the default */
+    /* storage can be blocked */
   }
-  return "bn";
+  const fromUrl = new URLSearchParams(window.location.search).get("lang");
+  return fromUrl === "bn" || fromUrl === "en" ? fromUrl : DEFAULT_LANG;
 }
 
 type LangContextValue = {
@@ -51,14 +58,9 @@ export function LanguageProvider({ children, meta }: { children: ReactNode; meta
     document.documentElement.lang = lang;
     document.title = meta.title[lang];
     document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description[lang]);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      /* ignore */
-    }
     const url = new URL(window.location.href);
-    if (lang === "en") url.searchParams.set("lang", "en");
-    else url.searchParams.delete("lang");
+    if (lang === DEFAULT_LANG) url.searchParams.delete("lang");
+    else url.searchParams.set("lang", lang);
     window.history.replaceState(window.history.state, "", url);
   }, [lang, meta]);
 

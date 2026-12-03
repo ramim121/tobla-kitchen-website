@@ -5,7 +5,6 @@ import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
 import { LogoLockup } from "../brand/Logo";
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
-import { LangToggle } from "./LangToggle";
 import { CONTACT, site } from "../../content/site";
 import { useLang } from "../../lib/i18n";
 import { cx, EASE_OUT } from "../../lib/cx";
@@ -120,8 +119,8 @@ export function Header() {
               </ul>
             </nav>
 
+            {/* English-only for now: the বাংলা | EN toggle (<LangToggle />) went first here — see src/lib/i18n.tsx */}
             <div className="flex items-center gap-2 sm:gap-3">
-              <LangToggle />
               <a
                 href={CONTACT.phoneHref}
                 aria-label={t(site.nav.call)}
@@ -227,8 +226,8 @@ function MobileMenu({ open, active, onClose }: { open: boolean; active: string |
               </ul>
             </nav>
 
+            {/* <LangToggle /> went first here too, while the site had Bangla (src/lib/i18n.tsx) */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-              <LangToggle />
               <a
                 href={CONTACT.phoneHref}
                 className="inline-flex items-center gap-2 rounded-full bg-orange px-5 py-3 text-sm font-semibold text-ink"

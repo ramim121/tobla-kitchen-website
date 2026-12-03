@@ -39,7 +39,7 @@ async function newPage(b, opts = {}, query = "") {
   await openAt(page, 2);
   check((await page.locator(DIALOG).count()) === 1, "clicking a tile opens a modal dialog");
   check((await nameOf(page)) === names[2], "dialog shows the clicked dish", `${await nameOf(page)} vs ${names[2]}`);
-  check((await counter(page))?.replace(/\s+/g, " ").trim() === `${bn(3)} / ${bn(22)}`, "counter reads ৩ / ২২", await counter(page));
+  check((await counter(page))?.replace(/\s+/g, " ").trim() === "3 / 22", "counter reads 3 / 22", await counter(page));
   check(((await page.locator(`${DIALOG} [data-caption-text]`).textContent()) || "").length > 10, "description shown under the photo");
   const bigSrc = await page.locator(`${DIALOG} img[data-full]`).first().getAttribute("srcset");
   check(/1600w/.test(bigSrc || ""), "large photo uses the 1200/1600 files");
@@ -98,7 +98,7 @@ async function newPage(b, opts = {}, query = "") {
   await page.waitForTimeout(700);
   const platterNames = await page.locator(`${TILES} [data-name]`).allTextContents();
   await openAt(page, 3);
-  check((await counter(page))?.replace(/\s+/g, " ").trim() === `${bn(4)} / ${bn(4)}`, "counter follows the filter (৪ / ৪)", await counter(page));
+  check((await counter(page))?.replace(/\s+/g, " ").trim() === "4 / 4", "counter follows the filter (4 / 4)", await counter(page));
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(500);
   check((await nameOf(page)) === platterNames[0], "next from the last platter wraps to the first platter");
@@ -123,12 +123,13 @@ async function newPage(b, opts = {}, query = "") {
   check(!!pcard && pcard.y >= 0 && pcard.y + pcard.height <= 844 && pcard.x + pcard.width <= 390, "fits a 390×844 phone", JSON.stringify(pcard));
   await page.close();
 
-  // ── English ──
-  page = await newPage(b, {}, "?lang=en");
-  const enNames = await page.locator(`${TILES} [data-name]`).allTextContents();
+  // ── the site is English; the hidden Bangla page (?lang=bn) still gets Bangla captions and digits ──
+  check(/^[\x00-\x7F]+$/.test(names[0]), "English dish names", names[0]);
+  page = await newPage(b, {}, "?lang=bn");
+  const bnNames = await page.locator(`${TILES} [data-name]`).allTextContents();
   await openAt(page, 0);
-  check((await nameOf(page)) === enNames[0] && /^[\x00-\x7F]+$/.test(enNames[0]), "English caption when the site is in English", enNames[0]);
-  check((await counter(page))?.replace(/\s+/g, " ").trim() === "1 / 22", "English digits in the counter", await counter(page));
+  check((await nameOf(page)) === bnNames[0] && /[ঀ-৿]/.test(bnNames[0]), "Bangla page: Bangla caption", bnNames[0]);
+  check((await counter(page))?.replace(/\s+/g, " ").trim() === `${bn(1)} / ${bn(22)}`, "Bangla page: Bangla digits in the counter (১ / ২২)", await counter(page));
   await page.close();
 
   // ── reduced motion ──

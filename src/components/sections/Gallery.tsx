@@ -35,7 +35,7 @@ export function Gallery() {
   }, []);
 
   return (
-    <section id="gallery" tabIndex={-1} aria-labelledby="gallery-title" className="relative bg-paper py-16 outline-none sm:py-24">
+    <section id="gallery" tabIndex={-1} aria-labelledby="gallery-title" className="relative bg-paper py-12 outline-none sm:py-16">
       <Container>
         <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <Reveal className="max-w-2xl">

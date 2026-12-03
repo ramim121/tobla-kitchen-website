@@ -1,6 +1,7 @@
 // Page sections check (the 2026-11-22 layout; sections 6, 7 and the old process removed 2026-11-23).  usage: node sections.cjs <distDir>
 // Page order, hero, sliding ingredient cards, Menu 01–06 tabs, the enquiry form (validation, sending,
-// success / failure — with /api/enquiry stubbed), footer, both languages.
+// success / failure — with /api/enquiry stubbed), footer, social links. The site is English (no language toggle);
+// the Bangla page is kept, unlinked, at ?lang=bn and checked too.
 const { serve, check, done, browser } = require("./lib.cjs");
 
 const dist = process.argv[2];
@@ -13,11 +14,11 @@ const heroPoints = (page) => page.$$eval("#top ul li", (lis) => lis.map((li) => 
 const BENGALI = /[ঀ-৿]/;
 const WEEKDAY = /saturday|sunday|monday|tuesday|wednesday|thursday|friday|\b(sat|sun|mon|tue|wed|thu|fri)\b|শনি|রবি|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র/i;
 
-async function open(b, { width = 1440, height = 900, lang = "bn", reduce = false } = {}) {
+async function open(b, { width = 1440, height = 900, lang = "en", reduce = false } = {}) {
   const page = await b.newPage({ viewport: { width, height }, reducedMotion: reduce ? "reduce" : "no-preference" });
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
-  await page.goto(`${b.url}${lang === "en" ? "?lang=en" : ""}`, { waitUntil: "networkidle" });
+  await page.goto(`${b.url}${lang === "bn" ? "?lang=bn" : ""}`, { waitUntil: "networkidle" });
   await page.waitForSelector("#main");
   await page.waitForTimeout(1500);
   return page;
@@ -44,8 +45,8 @@ async function toSection(page, id) {
   check(nav.join() === "#trust,#menu,#about,#enquiry,#contact", "nav follows the page order (no How we work)", nav.join(" "));
   const foot = await page.$$eval("footer nav a", (as) => as.map((a) => `${a.textContent.trim()} ${a.getAttribute("href")}`));
   check(
-    foot.join("|") === "হোম #top|আমাদের স্ট্যান্ডার্ড #ingredients|মেনু #menu|আমাদের কথা #about|যোগাযোগ #contact",
-    "footer links: Home, Our Standards, Menus, About Us, Contact (in Bangla)",
+    foot.join("|") === "Home #top|Our Standards #ingredients|Menus #menu|About Us #about|Contact #contact",
+    "footer links: Home, Our Standards, Menus, About Us, Contact",
     foot.join("|"),
   );
 
@@ -68,16 +69,16 @@ async function toSection(page, id) {
       points: [...document.querySelectorAll("#top ul li")].map((li) => li.textContent.trim()),
     };
   });
-  check(hero.lead === "Office Lunch-এ একদিন ভালো খাবার যথেষ্ট না।", "hero title (Bangla page) as written", hero.lead);
+  check(hero.lead === "For office lunch, one good day isn't enough.", "hero title as written", hero.lead);
   check(hero.accent === "Consistency matters." && hero.accentColor !== hero.leadColor, "'Consistency matters.' is the orange line", hero.accentColor);
   check(hero.paras.length === 1, "hero: old paragraph removed (only the eyebrow is left)", hero.paras.join(" | "));
-  check(hero.textPath === 0 && !(await page.locator("#top", { hasText: "প্রতিদিন টাটকা রান্না" }).count()), "hero: both badges over the plate removed");
+  check(hero.textPath === 0, "hero: both badges over the plate removed");
   check(
     hero.ctas.map((c) => `${c.href} ${c.text}`).join() === "#enquiry Request Free Sample,#enquiry Get Corporate Quote",
     "hero buttons: Request Free Sample and Get Corporate Quote → the enquiry form",
     JSON.stringify(hero.ctas),
   );
-  check(hero.points.join("|") === HERO_POINTS.bn, "hero: the four highlights, in Bangla on the Bangla page", hero.points.join("|"));
+  check(hero.points.join("|") === HERO_POINTS.en, "hero: the four highlights", hero.points.join("|"));
   for (const width of [360, 390, 768, 1440]) {
     const p = width === 1440 ? page : await open(b, { width, height: 860 });
     const geo = await p.evaluate(() => {
@@ -98,7 +99,7 @@ async function toSection(page, id) {
   const cards = await page.$$eval("[data-ingredient-track] > li:not([aria-hidden]) h3", (hs) => hs.map((h) => h.textContent.trim()));
   check(
     cards.join("|") ===
-      "অ্যান্টিবায়োটিক-ফ্রি চিকেন|ওমেগা-৩ ডিম|ডেইলি ফ্রেশ মাছ|বিশ্বস্ত ভেন্ডরের গরু ও খাসির মাংস|ডেইলি ফ্রেশ সবজি|ইন-হাউস গ্রাইন্ডেড মসলা|ব্র্যান্ডেড কুকিং অয়েল|প্রিমিয়াম নাজিরশাইল চাল",
+      "Antibiotic-Free Chicken|Omega-3 Eggs|Daily Fresh Fish|Beef & Mutton from Authentic Vendors|Daily Fresh Vegetables|In-house Ground Spices|Branded Cooking Oil|Premium Nazirshail Rice",
     "eight ingredient cards, in order",
     cards.join("|"),
   );
@@ -125,7 +126,7 @@ async function toSection(page, id) {
   await page.waitForTimeout(800);
   check(Math.abs((await trackX(page)) - p0) < 1, "the pause button stops them");
   const step = await page.$$eval("[data-ingredient-track] > li", (li) => li[1].offsetLeft - li[0].offsetLeft);
-  await page.click(`[aria-label="পরের কার্ড"]`);
+  await page.click(`[aria-label="Next card"]`);
   await page.waitForTimeout(800);
   const n1 = await trackX(page);
   check(Math.abs(n1 % step) < 2 || Math.abs((n1 % step) + step) < 2 || Math.abs((n1 % step) - step) < 2, "next arrow lands a card on the edge", `${n1} / ${step}`);
@@ -152,7 +153,7 @@ async function toSection(page, id) {
   // ── section 4: Menu 01–06 ──
   await toSection(page, "menu");
   const tabs = await page.$$eval("#menu [role=tab]", (ts) => ts.map((t) => t.textContent.trim()));
-  check(tabs.join() === "মেনু ০১,মেনু ০২,মেনু ০৩,মেনু ০৪,মেনু ০৫,মেনু ০৬", "six tabs, Menu 01 … Menu 06 (মেনু ০১ …)", tabs.join());
+  check(tabs.join() === "Menu 01,Menu 02,Menu 03,Menu 04,Menu 05,Menu 06", "six tabs, Menu 01 … Menu 06", tabs.join());
   check(!tabs.some((t) => WEEKDAY.test(t)), "no weekday names on the tabs");
   const state = () =>
     page.evaluate(() => ({
@@ -166,7 +167,7 @@ async function toSection(page, id) {
   await page.click("#menu [role=tab]:nth-child(3)");
   await page.waitForTimeout(1200);
   const m3 = await state();
-  check(m3.selected === 2 && m3.title === "মেনু ০৩", "clicking a tab selects it", JSON.stringify(m3));
+  check(m3.selected === 2 && m3.title === "Menu 03", "clicking a tab selects it", JSON.stringify(m3));
   check(m3.photo !== m1.photo && m3.caption !== m1.caption, "…and changes the photo", `${m1.photo} → ${m3.photo}`);
   check(m3.items !== m1.items && m3.items.length > 10, "…and the dish list");
   await page.focus("#menu [role=tab][aria-selected=true]");
@@ -213,31 +214,93 @@ async function toSection(page, id) {
   check((await page.$$("[data-ingredient-toggle]")).length === 0, "reduced motion: no pause button needed");
   await page.close();
 
-  // ── English page ──
-  page = await open(b, { lang: "en" });
+  // ── English only: the default page, no language toggle ──
+  page = await open(b);
   const leaks = await page.evaluate(
     (ids) => ids.filter((id) => /[ঀ-৿]/.test(document.getElementById(id).innerText)),
-    ["top", "trust", "ingredients", "menu", "enquiry", "about", "contact"],
+    ["top", "trust", "ingredients", "menu", "gallery", "risks", "brochure", "about", "enquiry", "contact"],
   );
-  check(leaks.length === 0, "English page: the hero, sections 2–4 and 8–10 have no Bangla left", leaks.join());
-  const enTitle = await page.$eval("#top h1 span", (s) => s.textContent.trim());
-  check(enTitle === "For office lunch, one good day isn't enough.", "English hero title", enTitle);
-  const enPoints = await heroPoints(page);
-  check(enPoints === HERO_POINTS.en, "English page: the hero highlights in English", enPoints);
-  const enTabs = await page.$$eval("#menu [role=tab]", (ts) => ts.map((t) => t.textContent.trim()).join());
-  check(enTabs === "Menu 01,Menu 02,Menu 03,Menu 04,Menu 05,Menu 06", "English page: tabs read Menu 01 … Menu 06", enTabs);
+  check(leaks.length === 0, "the page (no ?lang) is English: no Bangla in any section", leaks.join());
+  const footBn = await page.$eval("footer", (el) => /[ঀ-৿]/.test(el.innerText));
+  check(!footBn, "…nor in the footer");
+  const head = await page.evaluate(() => ({ lang: document.documentElement.lang, title: document.title, search: location.search }));
+  check(
+    head.lang === "en" && head.title === "Tobla Kitchen — Office food, as safe as home" && head.search === "",
+    "English <html lang>, title, and a clean address",
+    JSON.stringify(head),
+  );
+  check((await page.$$("header [role=group] button[lang]")).length === 0, "no language toggle in the header");
+  await page.close();
+  page = await open(b, { width: 390, height: 844 });
+  await page.click("header button[aria-controls='mobile-menu']");
+  await page.waitForTimeout(700);
+  const menuLinks = (await page.$$("#mobile-menu nav a")).length;
+  const menuToggle = (await page.$$("#mobile-menu [role=group] button[lang]")).length;
+  check(menuLinks > 3 && menuToggle === 0, "no language toggle in the phone menu", `${menuLinks} links, ${menuToggle} toggle buttons`);
   await page.close();
 
-  // ── Bangla page: everything but the hero is in Bangla ──
+  // old links (/?lang=en, the brochure's QR code) still open the English page; a Bangla choice saved by the old toggle
+  // (every earlier visit saved "bn", the old default) no longer applies
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      localStorage.setItem("tobla-lang", "bn");
+      sessionStorage.setItem("seeded", "1");
+    }
+  });
+  page = await ctx.newPage();
+  await page.goto(`${b.url}/?lang=en`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  const viaOld = await page.evaluate(() => ({ lang: document.documentElement.lang, search: location.search }));
+  check(viaOld.lang === "en" && viaOld.search === "", "/?lang=en opens the English page (address tidied to /)", JSON.stringify(viaOld));
+  await page.goto(`${b.url}/`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  const saved = await page.evaluate(() => ({ lang: document.documentElement.lang, stored: localStorage.getItem("tobla-lang") }));
+  check(saved.lang === "en" && saved.stored === null, "a saved Bangla choice is ignored and cleared", JSON.stringify(saved));
+  await ctx.close();
+
+  // ── Facebook, Instagram and LinkedIn: in the contact card and the footer ──
   page = await open(b);
+  const SOCIAL = [
+    "https://www.facebook.com/tobla.kitchen",
+    "https://www.instagram.com/toblakitchen",
+    "https://www.linkedin.com/company/tobla-kitchen/",
+  ];
+  const socials = await page.evaluate(() =>
+    ["[data-contact-card] [data-socials]", "footer [data-socials]"].map((sel) =>
+      [...document.querySelectorAll(`${sel} a`)].map((a) => ({
+        href: a.getAttribute("href"),
+        name: a.getAttribute("aria-label") || a.textContent.trim(),
+        blank: a.target === "_blank" && a.rel.includes("noreferrer"),
+        icon: !!a.querySelector("svg"),
+        top: Math.round(a.getBoundingClientRect().top + scrollY),
+      })),
+    ),
+  );
+  for (const [where, links] of [["contact card", socials[0]], ["footer", socials[1]]]) {
+    check(
+      links.map((l) => l.href).join() === SOCIAL.join() && links.every((l) => l.blank && l.icon && l.name.length > 3),
+      `${where}: Facebook, Instagram, LinkedIn (icon, name, new tab)`,
+      JSON.stringify(links),
+    );
+    check(new Set(links.map((l) => l.top)).size === 1, `${where}: the three side by side`, links.map((l) => l.top).join());
+  }
+  const sameAs = await page.$eval('script[type="application/ld+json"]', (s) => JSON.parse(s.textContent).sameAs);
+  check(JSON.stringify(sameAs) === JSON.stringify(SOCIAL), "search engines get all three pages (JSON-LD sameAs)", JSON.stringify(sameAs));
+  await page.close();
+
+  // ── the hidden Bangla page (?lang=bn, kept for later): everything but the hero is in Bangla ──
+  page = await open(b, { lang: "bn" });
+  const bnHead = await page.evaluate(() => ({ lang: document.documentElement.lang, search: location.search }));
+  check(bnHead.lang === "bn" && bnHead.search === "?lang=bn", "?lang=bn still opens the Bangla page", JSON.stringify(bnHead));
   const english = await page.evaluate((ids) => {
     // text people can see or hear: skip aria-hidden parts (e.g. the bots-only form field); the brand
-    // name (the logo is written in English) and the addresses (web, email, Facebook page) are allowed
+    // name (the logo is written in English), the addresses (web, email) and the social sites' names are allowed
     const words = (root) => {
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let text = "";
       for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest("[aria-hidden='true'], script, style")) text += ` ${n.textContent}`;
-      return text.replace(/sales@toblakitchen\.com|toblakitchen\.com|fb\.com\/tobla\.kitchen|Tobla Kitchen/g, "").match(/[A-Za-z]{2,}/g);
+      return text.replace(/sales@toblakitchen\.com|toblakitchen\.com|Facebook|Instagram|LinkedIn|Tobla Kitchen/g, "").match(/[A-Za-z]{2,}/g);
     };
     const out = [];
     for (const id of ids) {
@@ -252,20 +315,12 @@ async function toSection(page, id) {
   const heroMix = await page.$eval("#top", (el) => /Office Lunch-এ/.test(el.innerText) && /Request Free Sample/.test(el.innerText));
   check(heroMix, "Bangla page: the hero keeps the owner's Bangla–English title and buttons");
   const bnPoints = await heroPoints(page);
-  check(!/[A-Za-z]/.test(bnPoints), "Bangla page: no English letters in the hero highlights", bnPoints);
+  check(bnPoints === HERO_POINTS.bn, "Bangla page: the hero highlights in Bangla", bnPoints);
+  const bnTabs = await page.$$eval("#menu [role=tab]", (ts) => ts.map((t) => t.textContent.trim()).join());
+  check(bnTabs === "মেনু ০১,মেনু ০২,মেনু ০৩,মেনু ০৪,মেনু ০৫,মেনু ০৬", "Bangla page: tabs read মেনু ০১ … মেনু ০৬", bnTabs);
   const areas = await page.$$eval("#enquiry select[name=location] option", (os) => os.filter((o) => o.value).map((o) => o.textContent.trim()));
   check(areas[0] === "গুলশান" && areas.length === 9, "Bangla page: service areas listed in Bangla (sent in English)", areas.join(", "));
-  await page.close();
-
-  // ── the language toggle swaps the hero highlights ──
-  page = await open(b);
-  await page.click("header [role=group] button[lang=en]");
-  await page.waitForTimeout(700);
-  const toggled = await heroPoints(page);
-  check(toggled === HERO_POINTS.en, "language toggle: the hero highlights switch to English", toggled);
-  await page.click("header [role=group] button[lang=bn]");
-  await page.waitForTimeout(700);
-  check((await heroPoints(page)) === HERO_POINTS.bn, "…and back to Bangla");
+  check(page.errors.length === 0, "no page errors (Bangla page)", page.errors.join(" | "));
   await page.close();
 
   // ── section 8: enquiry layout ──

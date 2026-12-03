@@ -1,9 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-// the site's own Bangla fonts (src/boot.tsx)
-import "@fontsource-variable/anek-bangla/wght.css";
-import "@fontsource-variable/noto-sans-bengali/wght.css";
+// the site's own Latin font (src/boot.tsx)
+import "@fontsource-variable/jost/wght.css";
 import "./share-card.css";
 import { ShareCard } from "./ShareCard";
 

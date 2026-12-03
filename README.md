@@ -1,6 +1,7 @@
 # Tobla Kitchen · তবলা কিচেন
 
-Bangla-first marketing site for Tobla Kitchen, a corporate catering kitchen in Tejgaon, Dhaka.
+Marketing site for Tobla Kitchen, a corporate catering kitchen in Tejgaon, Dhaka. In English since December 2026;
+the Bangla version is kept but not linked (see *Language*).
 Live: https://www.toblakitchen.com (also https://tobla-kitchen.vercel.app)
 
 **Deploy:** push to `main`. Vercel builds `main` to production; every other branch gets a preview URL only.
@@ -20,9 +21,9 @@ npm run preview  # serve the production build
 ## Checks
 `npm run check` builds the site (normal and gated) and runs the checks in `scripts/checks/`: the gate
 switch, no dark or orange sections and AA text contrast (desktop + phone), the gallery photo files, the
-gallery filters, the photo modal (keys, arrows, swipe, focus, phones, English), the phone Back button and
-the page sections (page order, hero, the sliding ingredient cards, the Menu 01–06 tabs, the enquiry form, both
-languages) and the brochure (its files and downloads, the viewer on desktop and phones, `#section` links).
+gallery filters, the photo modal (keys, arrows, swipe, focus, phones, Bangla digits on the Bangla page), the phone
+Back button and the page sections (page order, hero, the sliding ingredient cards, the Menu 01–06 tabs, the enquiry
+form, the social links, English only with no language toggle, the hidden Bangla page) and the brochure (its files and downloads, the viewer on desktop and phones, `#section` links).
 It needs Playwright with Chromium and Python 3 with Pillow — both are preinstalled in Claude Code cloud
 sessions; elsewhere: `npm i -g playwright && npx playwright install chromium`, `pip install pillow`, and run
 with `NODE_PATH=$(npm root -g) npm run check`.
@@ -64,9 +65,9 @@ maintenance page.
 ## Page order
 The numbers are the owner's brief (code comments and checks use them too).
 
-1. **Hero** — "Office Lunch-এ একদিন ভালো খাবার যথেষ্ট না। / Consistency matters.", *Request Free Sample* and
+1. **Hero** — "For office lunch, one good day isn't enough. / Consistency matters.", *Request Free Sample* and
    *Get Corporate Quote* side by side (both open the enquiry form; the first ticks "free sample first"), four
-   highlights in two columns (Bangla on the Bangla page). The plate is the owner's photo, on its own (no rings or
+   highlights in two columns. The plate is the owner's photo, on its own (no rings or
    orange disc behind it, as they asked), and turns slowly as the page scrolls.
 2. **Trust** (`#trust`) — "Don't just take our word for it": visit the kitchen, understand the standards, taste first.
 3. **Ingredients** (`#ingredients`) — eight cards sliding to the left in a loop (pause on hover/keyboard focus,
@@ -81,8 +82,8 @@ enquiry form's copy, `site.enquiry.areas`).
 
 8. **Enquiry** (`#enquiry`) — "Request a Corporate Quote" form, 45% information / 55% form (see *Enquiries* below).
 9. **About** (`#about`) — "We take office lunch seriously" and what matters to us.
-10. **Contact** (`#contact`) — phone (call / copy), kitchen address, website, email, Facebook page; then
-    the footer (which also links the Facebook page).
+10. **Contact** (`#contact`) — phone (call / copy), kitchen address, website, email, and a *Social media* row with
+    Facebook, Instagram and LinkedIn; then the footer (the same three as round icons).
 
 On the page, 9 · 8 · 10 (about, the enquiry form, contact) come last, after the two earlier sections the owner
 kept; the full order is: hero, trust, ingredients, menu, gallery, risks, brochure, about, enquiry, contact, footer.
@@ -123,7 +124,7 @@ All copy lives in `src/content/` as Bangla/English pairs (`{ bn, en }`):
 
 | File | What's inside |
 |---|---|
-| `site.ts` | every section's text (incl. the form's labels and messages), footer; `CONTACT`: phone, website, email, Facebook page (the brochure uses them too) |
+| `site.ts` | every section's text (incl. the form's labels and messages), footer; `CONTACT`: phone, website, email, Facebook / Instagram / LinkedIn pages (the brochure uses them too; the site lists the three in `src/components/brand/socials.ts`) |
 | `lunch-menus.ts` | Menu 01–06 for section 4: each combination's dishes, photo and optional dietary note |
 | `risks.ts` | the food-safety risks vs. our rules |
 | `images.ts` | which photo each item uses (hero plate, ingredient photos, brochure renders) |
@@ -135,7 +136,8 @@ appears in `index.html` (share text, structured data, the no-JavaScript line) an
 (`src/gate/ConstructionGate.tsx`). The brochure and the share image take it from `CONTACT`: after changing it,
 re-export both (`npm run brochure`, `npm run share-image` — see *Share image*).
 
-Languages: the hero keeps the owner's title and buttons exactly as written on the Bangla page (a Bangla–English mix
+Languages (for the Bangla page, `?lang=bn` — see *Language*): the hero keeps the owner's title and buttons exactly as
+written on the Bangla page (a Bangla–English mix
 with English buttons); its four highlights are Bangla there (ডেইলি কোয়ালিটি চেক · ফ্রেশ উপকরণ, ডেইলি সোর্সিং · কিচেন
 ভিজিটের সুযোগ · দিনে ৫,০০০ মিল পর্যন্ত ক্যাপাসিটি) and English on the English page. Every other section is all Bangla
 on the Bangla page (Bangla digits too: মেনু ০১) and all English on the English page — `npm run check` fails if
@@ -219,8 +221,8 @@ skyline).
 
 ## Share image
 `public/og-image.jpg` (1200 × 630) is the picture Facebook, WhatsApp, LinkedIn and X show when someone shares the
-site: the logo, the page title on two lines, the promise and the phone number, with the hero's plate on the right (on
-its own, as in the hero). `print/share-image/` draws it (preview: `npm run dev`, then open `/print/share-image/`) and
+site: the logo, the page title on two lines ("Office food, / as safe as home."), the promise and the phone number, in
+English like the site, with the hero's plate on the right (on its own, as in the hero). `print/share-image/` draws it (preview: `npm run dev`, then open `/print/share-image/`) and
 `npm run share-image` saves it (Chromium, Python with Pillow); the script stops if the fonts didn't load or the file
 passes 300 KB, as WhatsApp can leave out larger previews. It takes the plate photo and the phone number from the
 site's content, so re-run it after changing either.
@@ -230,8 +232,15 @@ URL. Facebook also keeps its copy of the page for a while; to refresh it at once
 Facebook's Sharing Debugger (developers.facebook.com/tools/debug) and press *Scrape Again*.
 
 ## Language
-Bangla is the default. The toggle at the top switches to English; the choice is remembered, and
-`?lang=en` opens the English version directly.
+The site is English only (the owner's call, December 2026). The Bangla text is still in the content files — every
+string is still a `{ bn, en }` pair — and the Bangla page still works at `?lang=bn`, but nothing links to it: the
+বাংলা | EN toggle (`src/components/layout/LangToggle.tsx`) is left out of the header, and the language the old toggle
+saved in the browser is ignored (and cleared). Old links with `?lang=en`, like the brochure's QR code, open the
+English page as before. `index.html` (title, description, share tags, `lang`) and the share image are English.
+
+To bring Bangla back: put `<LangToggle />` back in `Header.tsx` (the desktop bar and the phone menu), choose the
+default in `src/lib/i18n.tsx` (`DEFAULT_LANG`) and, if it is Bangla again, the title, description, share tags and
+`<html lang>` in `index.html`; then update the language checks in `scripts/checks/sections.cjs`.
 
 ## Imagery
 - Source: the photographer's colour-corrected finals (152 JPEGs) in the shared Drive folder

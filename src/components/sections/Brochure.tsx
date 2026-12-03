@@ -36,7 +36,7 @@ export function Brochure() {
 
   return (
     // white, so it stands apart from the grey risks band above
-    <section id="brochure" tabIndex={-1} className="relative overflow-hidden bg-paper py-20 outline-none sm:py-28">
+    <section id="brochure" tabIndex={-1} className="relative overflow-hidden bg-paper py-12 outline-none sm:py-16">
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
         <div>
           <SectionHeading eyebrow={b.eyebrow} title={b.title} lead={b.lead} />

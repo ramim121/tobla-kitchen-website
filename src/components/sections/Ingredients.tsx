@@ -57,7 +57,7 @@ export function Ingredients() {
   const note = t(s.docsNote);
 
   return (
-    <section id="ingredients" tabIndex={-1} aria-labelledby="ingredients-title" className="relative overflow-hidden bg-paper py-16 outline-none sm:py-24">
+    <section id="ingredients" tabIndex={-1} aria-labelledby="ingredients-title" className="relative overflow-hidden bg-paper py-12 outline-none sm:py-16">
       <Container className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
         <SectionHeading size="md" eyebrow={s.eyebrow} title={s.title} titleId="ingredients-title" />
         <Reveal delay={0.05} className="shrink-0 lg:pb-1.5 lg:text-right">

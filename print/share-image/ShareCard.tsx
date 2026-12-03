@@ -3,7 +3,7 @@ import { PLATES } from "../../src/content/images";
 import { CONTACT } from "../../src/content/site";
 
 /**
- * The share card (public/og-image.jpg): the logo, the page title (site.meta.title) on two lines, the promise and the
+ * The share card (public/og-image.jpg), in English like the site: the logo, the page title (site.meta.title.en) on two lines, the promise and the
  * phone number on the left; on the right the hero's plate photo (PLATES.hero), shown plain like on the site, with
  * no orange disc or rings behind it. A new hero photo or phone number shows up here at the next `npm run share-image`.
  */
@@ -16,19 +16,19 @@ export function ShareCard() {
           <LogoWordmark className="wordmark" />
         </div>
         <h1>
-          <span className="lead-in">অফিসের খাবার,</span>
+          <span className="lead-in">Office food,</span>
           <span className="accent">
-            ঘরের মতো নিরাপদ।
+            as safe as home.
             <BrushUnderline />
           </span>
         </h1>
         <p className="promise">
-          <span>প্রতিটি উপকরণের উৎস আমরা জানি — কর্পোরেট টিমের</span>
-          <span>প্রতিদিনের খাবার।</span>
+          <span>We know where every ingredient comes from —</span>
+          <span>daily meals for corporate teams in Dhaka.</span>
         </p>
         <p className="phone">
           <span className="dot" aria-hidden="true" />
-          {CONTACT.phoneDisplay.bn}
+          {CONTACT.phoneDisplay.en}
         </p>
       </div>
       <div className="plate-shadow" aria-hidden="true" />

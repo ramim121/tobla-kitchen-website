@@ -95,9 +95,9 @@ export function WeeklyMenu() {
   };
 
   return (
-    <section ref={sectionRef} id="menu" tabIndex={-1} aria-labelledby="menu-title" className="relative bg-mist py-16 outline-none sm:py-24">
+    <section ref={sectionRef} id="menu" tabIndex={-1} aria-labelledby="menu-title" className="relative bg-mist py-12 outline-none sm:py-16">
       <Container>
-        <div className="rounded-[28px] bg-paper p-5 ring-1 ring-line sm:rounded-[32px] sm:p-9 lg:p-12">
+        <div className="rounded-[28px] bg-paper p-5 ring-1 ring-line sm:rounded-[32px] sm:p-8 lg:p-10">
           <SectionHeading size="md" eyebrow={w.eyebrow} title={w.title} lead={w.lead} titleId="menu-title" className="max-w-4xl" />
 
           <Reveal delay={0.05} className="mt-8 border-t border-line pt-7 lg:mt-10 lg:pt-8">

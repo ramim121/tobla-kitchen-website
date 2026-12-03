@@ -18,9 +18,9 @@ export function Trust() {
   const s = site.trust;
 
   return (
-    <section id="trust" tabIndex={-1} aria-labelledby="trust-title" className="relative bg-mist py-16 outline-none sm:py-24">
+    <section id="trust" tabIndex={-1} aria-labelledby="trust-title" className="relative bg-mist py-12 outline-none sm:py-16">
       <Container>
-        <div className="rounded-[28px] bg-paper p-5 ring-1 ring-line sm:rounded-[32px] sm:p-9 lg:p-12">
+        <div className="rounded-[28px] bg-paper p-5 ring-1 ring-line sm:rounded-[32px] sm:p-8 lg:p-10">
           <SectionHeading size="md" eyebrow={s.eyebrow} title={s.title} titleId="trust-title" />
 
           <motion.ol

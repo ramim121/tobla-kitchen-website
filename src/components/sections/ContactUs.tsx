@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Globe, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUp, ArrowUpRight, AtSign, Check, Copy, Globe, Mail, MapPin, Phone } from "lucide-react";
 
-import { FacebookIcon } from "../brand/Facebook";
+import { SOCIALS } from "../brand/socials";
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
 import { Reveal } from "../ui/Reveal";
@@ -9,7 +9,7 @@ import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
 import { langFor, useLang } from "../../lib/i18n";
 
-/** Section 10 — call us directly: phone (call / copy), kitchen address, website, email, Facebook. */
+/** Section 10 — call us directly: phone (call / copy), kitchen address, website, email, Facebook / Instagram / LinkedIn. */
 export function ContactUs() {
   const { t } = useLang();
   const c = site.contactUs;
@@ -30,7 +30,7 @@ export function ContactUs() {
 
   const know = t(c.knowTitle);
   return (
-    <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="relative bg-linen py-12 outline-none lg:py-20">
+    <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="relative bg-linen py-10 outline-none lg:py-14">
       <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
         <div>
           <SectionHeading size="md" eyebrow={c.eyebrow} title={c.title} lead={c.lead} titleId="contact-title" />
@@ -105,17 +105,24 @@ export function ContactUs() {
                   {CONTACT.email}
                 </a>
               </Row>
-              <Row icon={FacebookIcon} label={t(c.facebookLabel)}>
-                <a
-                  href={CONTACT.facebook.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  lang="en"
-                  className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 transition-colors hover:text-orange-700 hover:underline"
-                >
-                  {CONTACT.facebook.display}
-                  <ArrowUpRight className="size-4 text-orange-700" aria-hidden="true" />
-                </a>
+              <Row icon={AtSign} label={t(c.socialLabel)}>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2" data-socials>
+                  {SOCIALS.map(({ id, name, href, Icon }) => (
+                    <li key={id}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        lang="en"
+                        className="group inline-flex items-center gap-1.5 font-semibold text-ink underline-offset-4 transition-colors hover:text-orange-700 hover:underline"
+                      >
+                        <Icon className="size-[17px] text-ink/80 transition-colors group-hover:text-orange-700" />
+                        {name}
+                        <ArrowUpRight className="size-4 text-orange-700" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </Row>
             </ul>
           </div>

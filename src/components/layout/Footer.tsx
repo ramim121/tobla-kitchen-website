@@ -1,9 +1,9 @@
 import { ArrowUp } from "lucide-react";
-import { FacebookIcon } from "../brand/Facebook";
+import { SOCIALS } from "../brand/socials";
 import { LogoLockup } from "../brand/Logo";
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
-import { CONTACT, site } from "../../content/site";
+import { site } from "../../content/site";
 import { langFor, useLang } from "../../lib/i18n";
 
 export function Footer() {
@@ -11,22 +11,28 @@ export function Footer() {
   const f = site.footer;
   return (
     <footer className="border-t border-line bg-paper text-ink">
-      <Container className="pb-10 pt-12">
+      <Container className="pb-10 pt-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <LogoLockup />
             <p lang={langFor(t(f.tagline))} className="mt-3 text-sm text-muted">
               {t(f.tagline)}
             </p>
-            <a
-              href={CONTACT.facebook.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t(f.facebook)}
-              className="mt-4 inline-flex size-10 items-center justify-center rounded-full border border-line text-ink/75 transition-colors hover:border-orange hover:text-orange-700"
-            >
-              <FacebookIcon className="size-[18px]" />
-            </a>
+            <ul className="mt-4 flex gap-2.5" data-socials>
+              {SOCIALS.map(({ id, href, Icon }) => (
+                <li key={id}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t(f.social[id])}
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink/75 transition-colors hover:border-orange hover:text-orange-700"
+                  >
+                    <Icon className="size-[18px]" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[15px] text-ink/80">

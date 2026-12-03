@@ -28,7 +28,7 @@ export function Hero() {
 
   return (
     <section id="top" ref={ref} tabIndex={-1} className="relative overflow-hidden bg-paper outline-none">
-      <Container className="relative grid grid-cols-1 items-center gap-14 pb-16 pt-28 sm:pt-32 lg:min-h-[min(100svh,980px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-20 lg:pt-28">
+      <Container className="relative grid grid-cols-1 items-center gap-14 pb-12 pt-28 sm:pt-32 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-16 lg:pt-28">
         <motion.div variants={stagger(0.09, 0.2)} initial="hidden" animate="show">
           <motion.p
             variants={item}

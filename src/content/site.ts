@@ -14,8 +14,11 @@ export const CONTACT = {
   website: "toblakitchen.com",
   email: "sales@toblakitchen.com",
   emailHref: "mailto:sales@toblakitchen.com",
-  /** the Facebook page: `display` is the short form shown on the site and the brochure */
+  /** the Facebook page: `display` is the short form shown on the brochure */
   facebook: { display: "fb.com/tobla.kitchen", href: "https://www.facebook.com/tobla.kitchen" },
+  /** the Instagram profile and the LinkedIn company page (the contact card and the footer link to all three) */
+  instagram: { display: "instagram.com/toblakitchen", href: "https://www.instagram.com/toblakitchen" },
+  linkedin: { display: "linkedin.com/company/tobla-kitchen", href: "https://www.linkedin.com/company/tobla-kitchen/" },
   /** the tri-fold brochure (made by `npm run brochure`, see README › Brochure) */
   brochurePdf: "/brochure/tobla-kitchen-brochure.pdf",
   brochureFileName: "Tobla-Kitchen-Brochure.pdf",
@@ -390,7 +393,8 @@ export const site = {
     map: { bn: "গুগল ম্যাপে দেখুন", en: "View on Google Maps" },
     webLabel: { bn: "ওয়েবসাইট", en: "Website" },
     emailLabel: { bn: "ইমেইল", en: "Email" },
-    facebookLabel: { bn: "ফেসবুক", en: "Facebook" },
+    /** the row with the Facebook, Instagram and LinkedIn links (src/components/brand/socials.ts) */
+    socialLabel: { bn: "সোশ্যাল মিডিয়া", en: "Social media" },
   },
 
   risks: {
@@ -493,8 +497,12 @@ export const site = {
       { id: "about", label: { bn: "আমাদের কথা", en: "About Us" } },
       { id: "contact", label: { bn: "যোগাযোগ", en: "Contact" } },
     ],
-    /** the Facebook link's name for screen readers (the link shows the icon and the page's short address) */
-    facebook: { bn: "ফেসবুকে তবলা কিচেন", en: "Tobla Kitchen on Facebook" },
+    /** the social links' names for screen readers (the links show only the icons) */
+    social: {
+      facebook: { bn: "ফেসবুকে তবলা কিচেন", en: "Tobla Kitchen on Facebook" },
+      instagram: { bn: "ইনস্টাগ্রামে তবলা কিচেন", en: "Tobla Kitchen on Instagram" },
+      linkedin: { bn: "লিংকডইনে তবলা কিচেন", en: "Tobla Kitchen on LinkedIn" },
+    },
     rights: { bn: "© ২০২৬ তবলা কিচেন। সর্বস্বত্ব সংরক্ষিত।", en: "© 2026 Tobla Kitchen. All rights reserved." },
     top: { bn: "উপরে যান", en: "Back to top" },
   },

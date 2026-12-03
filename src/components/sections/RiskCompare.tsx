@@ -41,7 +41,7 @@ export function RiskCompare() {
   };
 
   return (
-    <section id="risks" tabIndex={-1} className="relative bg-mist py-20 outline-none sm:py-28">
+    <section id="risks" tabIndex={-1} className="relative bg-mist py-12 outline-none sm:py-16">
       <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <SectionHeading eyebrow={site.risks.eyebrow} title={site.risks.title} lead={site.risks.lead} />

@@ -155,9 +155,9 @@ export function Enquiry() {
 
   return (
     // follows the white about section: a hairline at the top, then the usual 48 / 80px padding
-    <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="relative bg-paper pb-12 outline-none lg:pb-20">
+    <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="relative bg-paper pb-10 outline-none lg:pb-14">
       <Container>
-        <div className="border-t border-line pt-12 lg:pt-20">
+        <div className="border-t border-line pt-10 lg:pt-14">
           <div className="grid grid-cols-1 gap-y-10 lg:grid-cols-[45fr_55fr] lg:grid-rows-[auto_1fr] lg:gap-x-14">
             {/* left: heading + paragraph (phones: first) */}
             <SectionHeading still size="md" eyebrow={e.eyebrow} title={e.title} lead={e.lead} titleId="enquiry-title" className="lg:col-start-1 lg:row-start-1" />

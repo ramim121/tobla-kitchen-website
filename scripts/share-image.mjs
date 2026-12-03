@@ -22,7 +22,7 @@ const SIZE = { width: 1200, height: 630 };
 /** WhatsApp can leave out preview images over about 300 KB */
 const MAX_KB = 300;
 /** the card's fonts: a card set in a fallback font would otherwise save without complaint */
-const FONTS = ["Anek Bangla Variable", "Noto Sans Bengali Variable"];
+const FONTS = ["Jost Variable"];
 
 // rendered at 2× and scaled down with Lanczos (smoother text, rim and photo than a 1× screenshot);
 // full-resolution colour (4:4:4) keeps the orange headline crisp
