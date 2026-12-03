@@ -11,22 +11,40 @@ Writes
   src/assets/food/plate-hero-{960,560}.webp   square, centred on the plate (the construction gate uses them too)
 Then re-make the share image, which shows the same plate: `npm run share-image` (README › Share image).
 
-Current photo: the owner's top-down shot of the polao platter on slate (5889 x 3926 PNG, December 2026). The
-original is not kept in the repo. Needs Pillow and numpy.
+Current photo: the owner's top-down shot of the polao platter on slate, the camera original DSC02818.JPG
+(5889 x 3926, sRGB, exported from Lightroom; December 2026). It is not kept in the repo. Give the camera original,
+not a re-saved copy: an earlier PNG of the same photo was cut down to 256 colours. A photo turned by its EXIF tag is
+set upright, and one in another colour space (Adobe RGB, Display P3) is converted to sRGB for the web.
+Needs Pillow and numpy.
 """
 
 import argparse
+import io
 import math
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageCms, ImageDraw, ImageOps
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "src", "assets", "food")
 WIDTHS = (960, 560)
 QUALITY = 84
 STEP = 4  # find the plate on a 1/4 copy
+
+
+def load(path):
+    """The photo, upright and in sRGB."""
+    im = ImageOps.exif_transpose(Image.open(path))
+    icc = im.info.get("icc_profile")
+    im = im.convert("RGB")
+    if icc:
+        profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+        name = ImageCms.getProfileDescription(profile).strip()
+        if "srgb" not in name.lower():
+            print(f"converting from {name} to sRGB")
+            im = ImageCms.profileToProfile(im, profile, ImageCms.createProfile("sRGB"))
+    return im
 
 
 def white_mask(px):
@@ -87,7 +105,7 @@ def main():
     ap.add_argument("--src", required=True, help="the top-down plate photo")
     args = ap.parse_args()
 
-    im = Image.open(args.src).convert("RGB")
+    im = load(args.src)
     cx, cy, r = find_plate(im)
     half = min(cx, cy, im.width - cx, im.height - cy)  # the largest square centred on the plate
     box = tuple(round(v) for v in (cx - half, cy - half, cx + half, cy + half))

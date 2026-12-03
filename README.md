@@ -239,10 +239,12 @@ Bangla is the default. The toggle at the top switches to English; the choice is 
   ones listed in `scripts/export-photos.py` and run `python3 scripts/export-photos.py --src <folder>`
   (needs Pillow) to re-create the WebP files below.
 - `src/assets/gallery/<dish>-{720,1200,1600}.webp` — the gallery photos (full 3:2 frame; tiles crop to 4:3).
-- `src/assets/food/plate-hero-{960,560}.webp` — the hero's plate: the owner's top-down photo of a polao platter, cut
-  square around the plate by `python3 scripts/export-hero-plate.py --src <photo>` (needs Pillow and numpy; it finds the
-  round plate and keeps a ring of the photo's slate around it). The construction gate and the share image use it too;
-  `dish-roast-520.webp` is used only by the construction gate.
+- `src/assets/food/plate-hero-{960,560}.webp` — the hero's plate: the owner's top-down photo of a polao platter (the
+  camera original, `DSC02818.JPG`, not kept in the repo), cut square around the plate by
+  `python3 scripts/export-hero-plate.py --src <photo>` (needs Pillow and numpy; it finds the round plate and keeps a
+  ring of the photo's slate around it). Give it the camera original, not a re-saved copy (an earlier PNG of the same
+  photo was cut down to 256 colours). The construction gate and the share image use it too; `dish-roast-520.webp` is
+  used only by the construction gate.
 - `src/assets/ingredients/<key>-{560,840}.webp` — the raw-ingredient photos on the sliding cards (3:2): generated with
   the OpenAI image tool in the photographer's style (slate, leaves, wood) as stand-ins; replace them with real
   sourcing photos when there are some.
