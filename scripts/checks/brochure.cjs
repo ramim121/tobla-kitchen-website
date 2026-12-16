@@ -1,11 +1,10 @@
 // The tri-fold brochure on the site: its files, the section's downloads, the viewer (a whole side on desktop, one
 // panel at a time on phones) and the QR code's deep link (/?lang=en#enquiry opens at the enquiry form).
-// usage: node brochure.cjs <distDir>
+// usage: node brochure.cjs
 const fs = require("fs");
 const path = require("path");
-const { serve, check, done, browser } = require("./lib.cjs");
+const { ROOT, serve, check, done, browser } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const DIALOG = "[role=dialog][aria-modal=true]";
 const FILES = {
   "/brochure/tobla-kitchen-brochure.pdf": "application/pdf",
@@ -24,16 +23,16 @@ const PANELS = [
 ];
 
 (async () => {
-  // the files, as built
+  // the files, as published (public/ is served as it is)
   for (const [f, type] of Object.entries(FILES)) {
-    const file = path.join(dist, f);
+    const file = path.join(ROOT, "public", f);
     const ok = fs.existsSync(file) && fs.statSync(file).size > 100_000;
     const head = ok ? fs.readFileSync(file).subarray(0, 400).toString("latin1") : "";
     const looks = type === "application/pdf" ? head.startsWith("%PDF-") : /<svg[^>]*width="297mm" height="210mm"/.test(head);
     check(ok && looks, `brochure file: ${f}`, ok ? "unexpected content" : "missing or empty");
   }
 
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   const base = srv.url.replace(/\/$/, "");
 
@@ -107,7 +106,7 @@ const PANELS = [
 
   // …and still lands there when the web fonts arrive late (a slow phone connection): the page reflows after the
   // first jump, so the site has to jump again against the page's new height
-  const slow = await serve(dist, { delayMs: 900, delayMatch: /\.woff2?$/ });
+  const slow = await serve({ delayMs: 900, delayMatch: /\.woff2?$/ });
   const slowTops = [];
   for (let i = 0; i < 3; i++) {
     p = await b.newPage({ viewport: { width: 1280, height: 860 } });

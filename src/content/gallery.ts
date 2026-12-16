@@ -2,6 +2,7 @@
    colour-corrected finals (files exported by scripts/export-photos.py). */
 
 import type { L } from "../lib/i18n";
+import { GALLERY_FILES } from "./gallery-files";
 
 export type GalleryCategory = "mains" | "rice" | "veg" | "platters";
 
@@ -30,12 +31,10 @@ export const GALLERY_CATEGORIES: { key: "all" | GalleryCategory; label: L }[] = 
   { key: "platters", label: { bn: "প্ল্যাটার", en: "Platters" } },
 ];
 
-const FILES = import.meta.glob<string>("../assets/gallery/*.webp", { eager: true, import: "default" });
-
 function file(key: string, width: 720 | 1200 | 1600) {
-  const src = FILES[`../assets/gallery/${key}-${width}.webp`];
-  if (!src) throw new Error(`gallery: missing src/assets/gallery/${key}-${width}.webp — run scripts/export-photos.py`);
-  return src;
+  const files = GALLERY_FILES[key];
+  if (!files) throw new Error(`gallery: no photo files listed for "${key}" — add them to src/content/gallery-files.ts (scripts/export-photos.py makes them)`);
+  return files[width];
 }
 
 type Entry = Pick<GalleryItem, "key" | "category" | "name" | "text" | "alt"> & { focus?: string };

@@ -1,5 +1,6 @@
 /*
- * POST /api/enquiry — the corporate-lunch enquiry form (section 8).
+ * POST /api/enquiry — the corporate-lunch enquiry form (section 8). A Next.js route handler: it runs on the server
+ * (Node.js) as a Vercel Function, never in the visitor's browser.
  *
  * Checks the enquiry with the same rules as the form (src/lib/enquiry.ts), then:
  *   1. saves it as a JSON file in the project's private Vercel Blob store (enquiries/YYYY-MM/…), and
@@ -17,9 +18,12 @@
 
 import { get, list, put } from "@vercel/blob";
 
-import { looksAutomated, validateEnquiry, type Enquiry, type EnquiryInput } from "../src/lib/enquiry.js";
+import { looksAutomated, validateEnquiry, type Enquiry, type EnquiryInput } from "../../../lib/enquiry";
 
-declare const process: { env: Record<string, string | undefined> };
+// always answered fresh by the server: never pre-rendered at build time, never cached
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 const env = (key: string) => process.env[key]?.trim() || undefined;
 
 type Lead = Enquiry & { id: string; receivedAt: string };

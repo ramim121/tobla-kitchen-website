@@ -21,7 +21,8 @@ export function useBackToClose(open: boolean, onClose: () => void) {
     if (!open) return;
     const mine = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     token.current = mine;
-    window.history.pushState({ ...window.history.state, [KEY]: mine }, "");
+    // (Next.js adds its own router state to whatever is pushed, so only our marker goes in)
+    window.history.pushState({ [KEY]: mine }, "");
     const onPop = () => {
       if (token.current !== mine) return; // our own history.back() from requestClose — already closed
       token.current = null;

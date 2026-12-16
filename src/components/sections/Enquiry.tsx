@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, ClipboardList, File
 import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
+import { track } from "../../lib/analytics";
 import { dhakaToday, REQUIRED, SERVICE_AREAS, validateEnquiry, type EnquiryErrors, type EnquiryField } from "../../lib/enquiry";
 import { onRequestSample } from "../../lib/enquiry-intent";
 import { langFor, useLang } from "../../lib/i18n";
@@ -36,7 +37,14 @@ export function Enquiry() {
   const [touched, setTouched] = useState<Partial<Record<EnquiryField, boolean>>>({});
   const [summary, setSummary] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const shownAt = useRef(Date.now());
+  const shownAt = useRef(0);
+  // the earliest start date: today in Dhaka. Worked out in the browser — the page's HTML is built ahead of time,
+  // so a date written into it would be the day of the last deploy.
+  const [today, setToday] = useState<string>();
+  useEffect(() => {
+    shownAt.current = Date.now();
+    setToday(dhakaToday());
+  }, []);
   const honeypot = useRef<HTMLInputElement>(null);
   const fields = useRef<Partial<Record<EnquiryField, HTMLElement | null>>>({});
   const doneHeading = useRef<HTMLHeadingElement>(null);
@@ -82,7 +90,11 @@ export function Enquiry() {
         body: JSON.stringify({ ...values, sample, lang, website: honeypot.current?.value ?? "", elapsed: Date.now() - shownAt.current }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: EnquiryErrors };
-      if (res.ok && body.ok) return setStatus({ kind: "sent", phone: values.phone.trim() });
+      if (res.ok && body.ok) {
+        // counted as a lead by whichever analytics tags are on — facts only, nothing the visitor typed about themselves
+        track("enquiry_sent", { area: checked.data.location, meals: checked.data.meals, sample: checked.data.sample });
+        return setStatus({ kind: "sent", phone: values.phone.trim() });
+      }
       if (res.status === 422 && body.errors) {
         setErrors(body.errors);
         setSummary(true);
@@ -217,7 +229,7 @@ export function Enquiry() {
                       </div>,
                     )}
                     {field("meals", <input {...bind("meals")} type="text" inputMode="numeric" autoComplete="off" placeholder={ph("meals")} maxLength={7} className={INPUT} />)}
-                    {field("start", <input {...bind("start")} type="date" min={dhakaToday()} className={cx(INPUT, !values.start && "text-ink/45")} />)}
+                    {field("start", <input {...bind("start")} type="date" min={today} className={cx(INPUT, !values.start && "text-ink/45")} />)}
                     {field(
                       "budget",
                       <div className="relative">

@@ -1,15 +1,20 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 
 import { AnchorLink } from "../ui/AnchorLink";
 import { Container } from "../ui/Container";
-import { item, stagger } from "../ui/Reveal";
 import { site } from "../../content/site";
 import { PLATES, plateSrcSet } from "../../content/images";
 import { requestSample } from "../../lib/enquiry-intent";
 import { langFor, useLang } from "../../lib/i18n";
-import { EASE_OUT } from "../../lib/cx";
+
+/**
+ * The hero's entrance is plain CSS (the `enter-*` classes in globals.css), not motion: it starts with the page's
+ * first paint, before any JavaScript has loaded, so the title is readable at once. Each block rises in turn —
+ * `--enter-i` is its place in the queue.
+ */
+const rise = (i: number) => ({ "--enter-i": i }) as CSSProperties;
 
 /** Both buttons share one line on every screen, so they shrink together on narrow phones. */
 const BUTTON =
@@ -29,30 +34,30 @@ export function Hero() {
   return (
     <section id="top" ref={ref} tabIndex={-1} className="relative overflow-hidden bg-paper outline-none">
       <Container className="relative grid grid-cols-1 items-center gap-14 pb-12 pt-28 sm:pt-32 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-16 lg:pt-28">
-        <motion.div variants={stagger(0.09, 0.2)} initial="hidden" animate="show">
-          <motion.p
-            variants={item}
-            className="eyebrow inline-flex items-center gap-2.5 rounded-full border border-orange/25 bg-orange-50/80 px-3.5 py-1.5 text-orange-700"
+        <div>
+          <p
+            style={rise(0)}
+            className="enter-rise eyebrow inline-flex items-center gap-2.5 rounded-full border border-orange/25 bg-orange-50/80 px-3.5 py-1.5 text-orange-700"
           >
             <span className="relative flex size-2" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-orange opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-orange" />
             </span>
             {t(site.hero.eyebrow)}
-          </motion.p>
+          </p>
 
-          <motion.h1
-            variants={item}
-            className="mt-6 text-[2.05rem] font-semibold text-ink min-[400px]:text-[2.3rem] sm:text-5xl lg:text-[3.5rem]"
+          <h1
+            style={rise(1)}
+            className="enter-rise mt-6 text-[2.05rem] font-semibold text-ink min-[400px]:text-[2.3rem] sm:text-5xl lg:text-[3.5rem]"
           >
             <span className="block">{t(site.hero.titleLead)}</span>
             <span lang={langFor(accent)} className="relative mt-[0.1em] inline-block pb-[0.08em] text-orange-600">
               {accent}
               <BrushUnderline />
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.div variants={item} className="mt-10 flex max-w-xl flex-nowrap items-center gap-2 sm:gap-3">
+          <div style={rise(2)} className="enter-rise mt-10 flex max-w-xl flex-nowrap items-center gap-2 sm:gap-3">
             <AnchorLink
               to="enquiry"
               onClick={requestSample}
@@ -71,12 +76,12 @@ export function Hero() {
             >
               {secondary}
             </AnchorLink>
-          </motion.div>
+          </div>
 
           {/* 2 × 2: the first two points on the left, the last two on the right */}
-          <motion.ul
-            variants={item}
-            className="mt-9 grid max-w-xl grid-flow-col grid-cols-2 grid-rows-[auto_auto] gap-x-5 gap-y-3 text-[14px] font-medium text-ink/80 sm:gap-x-8 sm:text-[15px]"
+          <ul
+            style={rise(3)}
+            className="enter-rise mt-9 grid max-w-xl grid-flow-col grid-cols-2 grid-rows-[auto_auto] gap-x-5 gap-y-3 text-[14px] font-medium text-ink/80 sm:gap-x-8 sm:text-[15px]"
           >
             {site.hero.points.map((p) => {
               const label = t(p);
@@ -89,8 +94,8 @@ export function Hero() {
                 </li>
               );
             })}
-          </motion.ul>
-        </motion.div>
+          </ul>
+        </div>
 
         <HeroVisual plateRotate={plateRotate} y={visualY} />
       </Container>
@@ -98,17 +103,14 @@ export function Hero() {
   );
 }
 
-/** Brush stroke under the accent words; revealed left→right with a clip so it spans any width. */
+/** Brush stroke under the accent words; revealed left→right with a clip so it spans any width (`enter-brush`). */
 function BrushUnderline() {
   return (
-    <motion.svg
+    <svg
       viewBox="0 0 300 16"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="absolute -bottom-[0.06em] left-[1%] h-[0.26em] w-[98%] overflow-visible"
-      initial={{ clipPath: "inset(-50% 100% -50% 0%)" }}
-      animate={{ clipPath: "inset(-50% 0% -50% 0%)" }}
-      transition={{ delay: 0.95, duration: 1.1, ease: EASE_OUT }}
+      className="enter-brush absolute -bottom-[0.06em] left-[1%] h-[0.26em] w-[98%] overflow-visible"
     >
       <path
         d="M3 11 C 60 4, 140 3, 297 8"
@@ -118,7 +120,7 @@ function BrushUnderline() {
         vectorEffect="non-scaling-stroke"
         className="[stroke-width:5px] sm:[stroke-width:7px]"
       />
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -148,12 +150,7 @@ function HeroVisual({ plateRotate, y }: VisualProps) {
   const { t } = useLang();
   return (
     <motion.div style={{ y }} className="relative mx-auto w-full max-w-[min(520px,86vw)] lg:max-w-[540px]">
-      <motion.div
-        className="relative aspect-square"
-        initial={{ opacity: 0, scale: 0.9, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.15 }}
-      >
+      <div className="enter-plate relative aspect-square">
         {/* the shadow (PLATE_SHADOW): 118.8% = 2 × 1.35 plate radii; centred 0.19 radius below the plate */}
         <div aria-hidden="true" className="absolute -left-[9.4%] -top-[1.25%] size-[118.8%]" style={{ background: PLATE_SHADOW }} />
         {/* the photo's slate behind it, so no seam shows at the rim while it turns */}
@@ -172,7 +169,7 @@ function HeroVisual({ plateRotate, y }: VisualProps) {
             className="size-full scale-[1.01] object-cover"
           />
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

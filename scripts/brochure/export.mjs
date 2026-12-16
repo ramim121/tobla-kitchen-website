@@ -32,7 +32,7 @@ const tmp = mkdtempSync(join(tmpdir(), "trifold-"));
 const kb = (p) => `${Math.round(statSync(p).size / 1024).toLocaleString("en")} KB`;
 const log = (p, extra = "") => console.log(`  ${relative(root, p).padEnd(52)} ${kb(p).padStart(9)} ${extra}`);
 
-const server = await createServer({ root, logLevel: "error", server: { port: 0, strictPort: false } });
+const server = await createServer({ root, configFile: join(root, "print/vite.config.ts"), logLevel: "error", server: { port: 0, strictPort: false } });
 await server.listen();
 const base = server.resolvedUrls.local[0].replace(/\/$/, "");
 const browser = await chromium.launch();

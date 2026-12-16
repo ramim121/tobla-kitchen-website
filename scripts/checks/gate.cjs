@@ -1,34 +1,46 @@
-// Gate switch check.  usage: node gate.cjs <off|on> <distDir>   (normally run via scripts/checks/run.sh)
+// Gate switch check.  usage: node gate.cjs <off|on>   (normally run via scripts/checks/run.sh)
+// off: .next holds a normal build — it ships no gate code and paints white; on: .next holds a SITE_GATE=on build —
+// it shows the gate first, sends none of the site with it, and opens the site once the phrase is typed.
 const fs = require("fs");
 const path = require("path");
-const { serve, check, done, browser } = require("./lib.cjs");
+const { BUILD, serve, walk, check, done, browser } = require("./lib.cjs");
 
-const [mode, dist] = process.argv.slice(2);
-if (!["off", "on"].includes(mode) || !dist) {
-  console.error("usage: node gate.cjs <off|on> <distDir>");
+const mode = process.argv[2];
+if (!["off", "on"].includes(mode)) {
+  console.error("usage: node gate.cjs <off|on>");
   process.exit(2);
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-  const assets = path.join(dist, "assets");
-  const jsFiles = fs.readdirSync(assets).filter((f) => f.endsWith(".js"));
-  const js = Object.fromEntries(jsFiles.map((f) => [f, fs.readFileSync(path.join(assets, f), "utf8")]));
-  const entryName = (html.match(/<script type="module"[^>]*src="\/assets\/([^"]+\.js)"/) || [])[1];
-  const entry = entryName ? js[entryName] : "";
+  const srv = await serve();
+  const html = await (await fetch(srv.url)).text();
+
+  // every script file a browser can be sent
+  const staticDir = path.join(BUILD, "static");
+  const js = Object.fromEntries(
+    walk(staticDir)
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => [f, fs.readFileSync(path.join(staticDir, f), "utf8")]),
+  );
+  // …and the ones this page starts with (its <script> tags and preloads)
+  const first = [...html.matchAll(/\/_next\/static\/([^"'\\ ]+?\.js)/g)].map((m) => m[1]).filter((f, i, all) => all.indexOf(f) === i);
   const darkFirstPaint = /background:\s*#231f20/i.test(html);
 
+  check(Object.keys(js).length > 3 && first.length > 2, "the build's script files are found", `${Object.keys(js).length} files, ${first.length} on the page`);
   if (mode === "off") {
     check(!Object.values(js).some((s) => s.includes("bestwebsite")), "no gate code (unlock phrase) in the build");
-    check(!darkFirstPaint, "index.html has no dark first paint");
+    check(!darkFirstPaint, "the page has no dark first paint");
     check(/<meta name="theme-color" content="#ffffff"/i.test(html), "theme-color is white");
-    check(!html.includes("%VITE_GATE%"), "no unreplaced env placeholder in index.html");
+    check(/Consistency matters\./.test(html), "the site's content is in the HTML the server sends");
   } else {
     check(darkFirstPaint, "gate build paints dark before JS runs");
-    check(!!entry && !entry.includes("nav-active"), "site code is not in the gate's entry chunk", entryName);
+    check(/<meta name="theme-color" content="#231f20"/i.test(html), "theme-color is the gate's dark");
+    check(Object.values(js).some((s) => s.includes("bestwebsite")), "the gate is in this build");
+    const early = first.filter((f) => (js[f] || "").includes("nav-active"));
+    check(first.every((f) => f in js) && early.length === 0, "site code is not among the scripts the gate starts with", early.join(", "));
+    check(!/Consistency matters\.|Request Free Sample/.test(html), "none of the site's content is in the HTML behind the gate");
   }
 
-  const srv = await serve(dist);
   const b = await browser();
   const page = await b.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = [];
@@ -55,6 +67,8 @@ if (!["off", "on"].includes(mode) || !dist) {
     await page.waitForTimeout(600);
     const bgAfter = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     check(bgAfter !== "rgb(35, 31, 32)", "light colours come back after unlock", bgAfter);
+    const hero = await page.locator("#top h1").textContent().catch(() => "");
+    check(/Consistency matters\./.test(hero || ""), "…and the site behind it is the real one", hero);
   }
   check(errors.length === 0, "no page errors", errors.join(" | "));
 

@@ -37,7 +37,7 @@ import "./gate.css";
    shipped JS. It keeps casual visitors out and teases the launch; it is NOT
    real security. The real home page is still code-split and only downloaded
    after unlock (see GatedRoot.tsx). The gate only appears in builds with
-   VITE_GATE=on (see vite.config.ts and README).
+   SITE_GATE=on (see next.config.ts and README).
    ──────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -218,8 +218,8 @@ export function ConstructionGate({ onUnlock, onUnlockStart }: GateProps) {
     };
   }, [lang]);
 
-  // The site behind the gate is light, the gate is dark. A VITE_GATE=on build already
-  // paints the page dark (vite.config.ts, so there is no white flash before the gate shows);
+  // The site behind the gate is light, the gate is dark. A SITE_GATE=on build already
+  // paints the page dark (src/app/layout.tsx, so there is no white flash before the gate shows);
   // this keeps it that way and hands the light colours back on unlock.
   useEffect(() => {
     const root = document.documentElement;

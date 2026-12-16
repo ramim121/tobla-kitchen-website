@@ -1,11 +1,10 @@
-// Gallery grid check.  usage: node gallery.cjs <distDir>
+// Gallery grid check.  usage: node gallery.cjs
 const { serve, check, done, browser } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const TILES = "#gallery ul[data-gallery-grid] > li button";
 
 (async () => {
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];

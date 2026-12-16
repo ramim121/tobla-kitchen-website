@@ -1,4 +1,4 @@
-/* The share card: 1200 × 630 px, the size Facebook asks for (og:image:width/height in index.html).
+/* The share card: 1200 × 630 px, the size Facebook asks for (SHARE_IMAGE in src/lib/seo.ts).
    Colours from the site and the brochure: ink #231F20, orange #F36F21 (#E25E12 for large text), muted #6B6360,
    the brochure's cream #FBF7F1. */
 

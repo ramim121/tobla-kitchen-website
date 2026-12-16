@@ -7,6 +7,7 @@ import { Container } from "../ui/Container";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { CONTACT, site } from "../../content/site";
+import { track } from "../../lib/analytics";
 import { langFor, useLang } from "../../lib/i18n";
 
 /** Section 10 — call us directly: phone (call / copy), kitchen address, website, email, Facebook / Instagram / LinkedIn. */
@@ -20,6 +21,7 @@ export function ContactUs() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(CONTACT.phoneRaw);
+      track("phone_copy");
       setCopied(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), 1800);

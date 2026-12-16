@@ -22,21 +22,9 @@ export const langFor = (s: string): "en" | undefined => (BENGALI.test(s) ? undef
  * The site is English-only for now. The Bangla text stays in the content files (every string is still a pair) and the
  * Bangla page still works at `?lang=bn`, but nothing links to it: the language toggle (LangToggle) is left out of the
  * header. To bring Bangla back, put <LangToggle /> back in Header.tsx (desktop bar and mobile menu), decide the default
- * here and in index.html (`lang`, title, description, og tags), and see README › Language.
+ * here and in src/app (which page is `/`), and see README › Language.
  */
-const DEFAULT_LANG: Lang = "en";
-
-function readInitialLang(): Lang {
-  if (typeof window === "undefined") return DEFAULT_LANG;
-  try {
-    // the choice the toggle used to save (every earlier visit saved "bn", the old default): no longer followed
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* storage can be blocked */
-  }
-  const fromUrl = new URLSearchParams(window.location.search).get("lang");
-  return fromUrl === "bn" || fromUrl === "en" ? fromUrl : DEFAULT_LANG;
-}
+export const DEFAULT_LANG: Lang = "en";
 
 type LangContextValue = {
   lang: Lang;
@@ -51,8 +39,25 @@ const LangContext = createContext<LangContextValue | null>(null);
 
 type Meta = { title: L; description: L };
 
-export function LanguageProvider({ children, meta }: { children: ReactNode; meta: Meta }) {
-  const [lang, setLangState] = useState<Lang>(readInitialLang);
+/**
+ * `initialLang` is the language the server rendered the page in (src/app/page.tsx: English, src/app/bn/page.tsx:
+ * Bangla), so the first render in the browser matches the HTML it arrived with.
+ */
+export function LanguageProvider({ children, meta, initialLang = DEFAULT_LANG }: { children: ReactNode; meta: Meta; initialLang?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+
+  useEffect(() => {
+    try {
+      // the choice the toggle used to save (every earlier visit saved "bn", the old default): no longer followed
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* storage can be blocked */
+    }
+    // /?lang=bn is normally served as the Bangla page already (the rewrite in next.config.ts); if a host skips that
+    // rule and sends the English page, switch here
+    const fromUrl = new URLSearchParams(window.location.search).get("lang");
+    if (fromUrl === "bn" || fromUrl === "en") setLangState(fromUrl);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -61,7 +66,8 @@ export function LanguageProvider({ children, meta }: { children: ReactNode; meta
     const url = new URL(window.location.href);
     if (lang === DEFAULT_LANG) url.searchParams.delete("lang");
     else url.searchParams.set("lang", lang);
-    window.history.replaceState(window.history.state, "", url);
+    // (a null state lets Next.js keep its own router state and follow the new address)
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }, [lang, meta]);
 
   const setLang = useCallback((next: Lang) => {

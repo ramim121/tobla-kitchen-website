@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Beef,
@@ -26,6 +25,7 @@ import { site } from "../../content/site";
 import { INGREDIENT_PHOTOS, ingredientSrcSet, type IngredientKey } from "../../content/images";
 import { langFor, useLang } from "../../lib/i18n";
 import { cx } from "../../lib/cx";
+import { usePrefersReducedMotion } from "../../lib/use-prefers-reduced-motion";
 
 const ICON: Record<IngredientKey, LucideIcon> = {
   chicken: Drumstick,
@@ -100,7 +100,7 @@ type Motion = {
 function IngredientCarousel() {
   const { t } = useLang();
   const s = site.ingredients;
-  const reduce = useReducedMotion() ?? false;
+  const reduce = usePrefersReducedMotion();
   const [playing, setPlaying] = useState(true);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);

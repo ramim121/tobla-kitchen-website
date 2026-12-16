@@ -1,7 +1,6 @@
-// Lightbox check.  usage: node lightbox.cjs <distDir>
+// Lightbox check.  usage: node lightbox.cjs
 const { serve, check, done, browser } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const TILES = "#gallery ul[data-gallery-grid] > li button";
 const DIALOG = "[role=dialog][aria-modal=true]";
 const BN = "০১২৩৪৫৬৭৮৯";
@@ -29,7 +28,7 @@ async function newPage(b, opts = {}, query = "") {
 }
 
 (async () => {
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   b.url = srv.url;
 

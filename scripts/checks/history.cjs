@@ -1,13 +1,12 @@
 // Back button closes full-screen overlays (photo lightbox, brochure viewer) instead of leaving the site.
-// usage: node history.cjs <distDir>
+// usage: node history.cjs
 const { serve, check, done, browser } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const DIALOG = "[role=dialog][aria-modal=true]";
 const TILE = "#gallery ul[data-gallery-grid] > li button";
 
 (async () => {
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   const fresh = async () => {
     const p = await b.newPage({ viewport: { width: 1280, height: 860 } });

@@ -1,7 +1,6 @@
-// Colour check: no dark / saturated-orange surfaces, readable text.  usage: node colours.cjs <distDir>
+// Colour check: no dark / saturated-orange surfaces, readable text.  usage: node colours.cjs
 const { serve, check, done, browser, luminance, contrast, saturation } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const MIN_SURFACE_AREA = 20000; // px² — sections, strips and big cards; small chips and links are allowed, <button>s always
 
 /** Runs in the page: collect surfaces and text with every colour resolved to sRGB via a canvas. */
@@ -94,7 +93,7 @@ const over = (top, under) => ({
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
 
 (async () => {
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   for (const vp of [
     { name: "desktop", width: 1440, height: 900 },

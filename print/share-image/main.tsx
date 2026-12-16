@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-// the site's own Latin font (src/boot.tsx)
+// the site's own Latin font (src/app/layout.tsx)
 import "@fontsource-variable/jost/wght.css";
 import "./share-card.css";
 import { ShareCard } from "./ShareCard";

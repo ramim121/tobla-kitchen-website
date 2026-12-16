@@ -73,15 +73,17 @@ export function Header() {
 
   return (
     <>
+      {/* motion hides the header while the reader scrolls down; its slide-in on arrival is CSS (`enter-header` in
+          globals.css), so it is there with the first paint, before JavaScript loads */}
       <motion.header
         className="fixed inset-x-0 top-0 z-50"
-        initial={{ y: -96 }}
+        initial={false}
         animate={{ y: hidden && !open ? -96 : 0 }}
         transition={{ duration: 0.55, ease: EASE_OUT }}
       >
         <div
           className={cx(
-            "transition-[background-color,box-shadow] duration-500",
+            "enter-header transition-[background-color,box-shadow] duration-500",
             solid ? "bg-paper/90 shadow-[0_1px_0_rgba(35,31,32,0.08)] backdrop-blur-xl backdrop-saturate-150" : "bg-transparent",
           )}
         >

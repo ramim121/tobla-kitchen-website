@@ -1,43 +1,106 @@
-// Shared helpers for the Tobla site checks: a tiny static server for dist/, Playwright, and a reporter.
+// Shared helpers for the Tobla site checks: start a built site (`next start`), Playwright, and a reporter.
 const http = require("http");
+const net = require("net");
 const fs = require("fs");
 const path = require("path");
+const { spawn } = require("child_process");
 const { chromium } = require("playwright");
 
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".webp": "image/webp",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".json": "application/json",
-  ".webmanifest": "application/manifest+json",
-  ".pdf": "application/pdf",
-};
+const ROOT = path.resolve(__dirname, "..", "..");
 
-/** Serve a built dist/ folder (SPA fallback to index.html). */
-function serve(dirIn, { delayMs = 0, delayMatch = null } = {}) {
-  const dir = path.resolve(dirIn);
-  const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(req.url.split("?")[0]);
-    let file = path.join(dir, url);
-    if (!file.startsWith(dir)) return res.writeHead(403).end();
-    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(dir, "index.html");
-    const send = () => {
-      res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
-      fs.createReadStream(file).pipe(res);
-    };
-    if (delayMs && delayMatch && delayMatch.test(url)) setTimeout(send, delayMs);
-    else send();
-  });
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      resolve({ url: `http://127.0.0.1:${port}/`, close: () => new Promise((r) => server.close(r)) });
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
     });
+  });
+}
+
+function ping(url) {
+  return new Promise((resolve) => {
+    const req = http.get(url, (res) => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on("error", () => resolve(0));
+    req.setTimeout(1500, () => req.destroy());
+  });
+}
+
+/** the build folder (`npm run build`) */
+const BUILD = path.join(ROOT, ".next");
+
+/**
+ * Serve the built site (.next) with `next start` on a free port. `delayMs` + `delayMatch` hold back matching files
+ * (e.g. fonts on a slow connection).
+ */
+async function serve({ delayMs = 0, delayMatch = null } = {}) {
+  if (!fs.existsSync(path.join(BUILD, "BUILD_ID"))) throw new Error(`no build in .next — run "npm run build" first`);
+  const port = await freePort();
+  const log = [];
+  const child = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], {
+    cwd: ROOT,
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  child.stdout.on("data", (d) => log.push(String(d)));
+  child.stderr.on("data", (d) => log.push(String(d)));
+  let exited = false;
+  child.on("exit", () => (exited = true));
+
+  const origin = `http://127.0.0.1:${port}`;
+  for (let i = 0; ; i++) {
+    if (exited) throw new Error(`next start stopped:\n${log.join("")}`);
+    if ((await ping(`${origin}/robots.txt`)) === 200) break;
+    if (i > 150) {
+      child.kill();
+      throw new Error(`next start did not answer:\n${log.join("")}`);
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const stopNext = () =>
+    new Promise((resolve) => {
+      if (exited) return resolve();
+      child.once("exit", resolve);
+      child.kill();
+    });
+
+  if (!delayMs || !delayMatch) return { url: `${origin}/`, origin, close: stopNext };
+
+  // a small proxy in front that holds back the matching files
+  const proxy = http.createServer((req, res) => {
+    const forward = () => {
+      const upstream = http.request({ host: "127.0.0.1", port, path: req.url, method: req.method, headers: req.headers }, (up) => {
+        res.writeHead(up.statusCode, up.headers);
+        up.pipe(res);
+      });
+      upstream.on("error", () => res.destroy());
+      req.pipe(upstream);
+    };
+    if (delayMatch.test(req.url.split("?")[0])) setTimeout(forward, delayMs);
+    else forward();
+  });
+  const proxyPort = await new Promise((resolve) => proxy.listen(0, "127.0.0.1", () => resolve(proxy.address().port)));
+  return {
+    url: `http://127.0.0.1:${proxyPort}/`,
+    origin: `http://127.0.0.1:${proxyPort}`,
+    close: async () => {
+      proxy.closeAllConnections?.();
+      await new Promise((r) => proxy.close(r));
+      await stopNext();
+    },
+  };
+}
+
+/** Every file under a folder (relative paths). */
+function walk(dir, base = dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    return e.isDirectory() ? walk(full, base) : [path.relative(base, full)];
   });
 }
 
@@ -54,6 +117,19 @@ function done() {
 
 async function browser() {
   return chromium.launch();
+}
+
+/**
+ * Collect what must stay empty on a healthy page: uncaught errors, and console errors or warnings (React reports a
+ * mismatch between the server's HTML and the browser's first render there).
+ */
+function watch(page) {
+  const problems = [];
+  page.on("pageerror", (e) => problems.push(`error: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning") problems.push(`${m.type()}: ${m.text().slice(0, 240)}`);
+  });
+  return problems;
 }
 
 /** WCAG relative luminance of "rgb(a)" strings. */
@@ -82,4 +158,4 @@ function saturation({ r, g, b }) {
   return l > 0.5 ? (max - min) / (2 - max - min) : (max - min) / (max + min);
 }
 
-module.exports = { serve, check, done, browser, parseRgb, luminance, contrast, saturation };
+module.exports = { ROOT, BUILD, serve, walk, check, done, browser, watch, parseRgb, luminance, contrast, saturation };

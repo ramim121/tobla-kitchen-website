@@ -1,10 +1,9 @@
-// Page sections check (the 2026-11-22 layout; sections 6, 7 and the old process removed 2026-11-23).  usage: node sections.cjs <distDir>
+// Page sections check (the 2026-11-22 layout; sections 6, 7 and the old process removed 2026-11-23).  usage: node sections.cjs
 // Page order, hero, sliding ingredient cards, Menu 01–06 tabs, the enquiry form (validation, sending,
 // success / failure — with /api/enquiry stubbed), footer, social links. The site is English (no language toggle);
 // the Bangla page is kept, unlinked, at ?lang=bn and checked too.
 const { serve, check, done, browser } = require("./lib.cjs");
 
-const dist = process.argv[2];
 const ORDER = ["top", "trust", "ingredients", "menu", "gallery", "risks", "brochure", "about", "enquiry", "contact"];
 const HERO_POINTS = {
   bn: "ডেইলি কোয়ালিটি চেক|ফ্রেশ উপকরণ, ডেইলি সোর্সিং|কিচেন ভিজিটের সুযোগ|দিনে ৫,০০০ মিল পর্যন্ত ক্যাপাসিটি",
@@ -31,7 +30,7 @@ async function toSection(page, id) {
 }
 
 (async () => {
-  const srv = await serve(dist);
+  const srv = await serve();
   const b = await browser();
   b.url = srv.url;
 
@@ -249,11 +248,11 @@ async function toSection(page, id) {
     }
   });
   page = await ctx.newPage();
-  await page.goto(`${b.url}/?lang=en`, { waitUntil: "networkidle" });
+  await page.goto(`${b.url}?lang=en`, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   const viaOld = await page.evaluate(() => ({ lang: document.documentElement.lang, search: location.search }));
   check(viaOld.lang === "en" && viaOld.search === "", "/?lang=en opens the English page (address tidied to /)", JSON.stringify(viaOld));
-  await page.goto(`${b.url}/`, { waitUntil: "networkidle" });
+  await page.goto(b.url, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   const saved = await page.evaluate(() => ({ lang: document.documentElement.lang, stored: localStorage.getItem("tobla-lang") }));
   check(saved.lang === "en" && saved.stored === null, "a saved Bangla choice is ignored and cleared", JSON.stringify(saved));

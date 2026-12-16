@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* class names are collected from src/ only (not the print tools, scripts or docs) */
+@import "tailwindcss" source("..");
 @import "lenis/dist/lenis.css";
 
 /* phones held sideways (and other short, wide screens): the lightbox puts its caption beside the photo */
@@ -37,8 +38,10 @@
   /* one more breakpoint for full-width layouts on large monitors (in rem, so it sorts after 2xl) */
   --breakpoint-3xl: 120rem;
 
-  --font-sans: "Jost Variable", "Noto Sans Bengali Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Jost Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Jost: its Latin file first (preloaded — src/app/fonts.ts), then "Jost Variable" for the characters beyond it
+     (the two @font-face rules below); then the Bangla fonts */
+  --font-sans: var(--font-jost-latin), "Jost Variable", "Noto Sans Bengali Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jost-latin), "Jost Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -63,6 +66,28 @@
       transform: translate3d(0, -8px, 0);
     }
   }
+}
+
+/* ───────────────────────── Fonts ─────────────────────────
+   Jost beyond basic Latin, as @fontsource-variable/jost declares them: each file is fetched only if the page shows a
+   character from its range. (The Latin file is in src/app/fonts.ts; the Bangla fonts are imported in layout.tsx.) */
+@font-face {
+  font-family: "Jost Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Jost Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/jost/files/jost-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 /* ───────────────────────── Base ───────────────────────── */
@@ -209,7 +234,60 @@
   }
 }
 
+/* ───────────────────────── First-screen entrance ─────────────────────────
+   The header and the hero arrive with plain CSS, so their entrance starts with the page's first paint — before any
+   JavaScript has loaded — and the title is readable at once (search engines time this as the page's largest paint).
+   Durations, delays and easing are the ones motion used for the same entrance. Everything further down the page is
+   still revealed by motion as it scrolls into view (Reveal.tsx). */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes enter-plate {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-8deg);
+  }
+}
+@keyframes enter-brush {
+  from {
+    clip-path: inset(-50% 100% -50% 0%);
+  }
+}
+@keyframes enter-header {
+  from {
+    transform: translateY(-96px);
+  }
+}
+
+/* the hero's blocks rise one after another: --enter-i is a block's place in the queue (Hero.tsx) */
+@utility enter-rise {
+  animation: enter-rise 0.75s var(--ease-out-expo) backwards;
+  animation-delay: calc(0.2s + var(--enter-i, 0) * 0.09s);
+}
+@utility enter-plate {
+  animation: enter-plate 1.3s var(--ease-out-expo) 0.15s backwards;
+}
+/* the brush stroke under "Consistency matters." draws in from the left */
+@utility enter-brush {
+  clip-path: inset(-50% 0% -50% 0%);
+  animation: enter-brush 1.1s var(--ease-out-expo) 0.95s backwards;
+}
+@utility enter-header {
+  animation: enter-header 0.55s var(--ease-out-expo) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* no entrance at all: the first screen is simply there */
+  .enter-rise,
+  .enter-plate,
+  .enter-brush,
+  .enter-header {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
