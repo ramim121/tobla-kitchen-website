@@ -180,6 +180,8 @@ const structured = (html) => [...html.matchAll(/<script type="application\/ld\+j
   check(/document\.documentElement\.lang="bn"/.test(bn), '…and it switches the page to lang="bn" before the first paint');
   const bnDirect = await get("/bn");
   check([307, 308].includes(bnDirect.status) && /\/\?lang=bn$/.test(bnDirect.headers.get("location") || ""), "/bn redirects to /?lang=bn (one address for the Bangla page)", `${bnDirect.status} ${bnDirect.headers.get("location")}`);
+  const oldFile = await get("/index.html");
+  check(oldFile.status === 308 && new URL(oldFile.headers.get("location"), base).pathname === "/", "/index.html (the old single-file address) redirects to /", `${oldFile.status} ${oldFile.headers.get("location")}`);
   const viaEn = await get("/?lang=en");
   check(viaEn.status === 200 && textOf(await viaEn.text()).includes("For office lunch, one good day isn't enough."), "/?lang=en (old links, the brochure's QR code) is the English page");
 

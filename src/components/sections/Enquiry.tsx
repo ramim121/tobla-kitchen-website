@@ -25,7 +25,7 @@ const INPUT =
  * Section 8 — corporate lunch enquiry. Owner's spec: white, ≤ 1200px, 45% information / 55% form,
  * the form on a #FAF9F6 panel with white fields and an orange button; phones show heading → text →
  * form → process points; no photos, no animation. Rules live in src/lib/enquiry.ts (shared with the
- * server, api/enquiry.ts), which saves the enquiry and notifies the team.
+ * server, src/app/api/enquiry/route.ts), which saves the enquiry and notifies the team.
  */
 export function Enquiry() {
   const { t, lang } = useLang();

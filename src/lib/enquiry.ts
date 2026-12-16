@@ -1,6 +1,6 @@
 /*
  * The corporate-lunch enquiry (section 8): fields, service areas and validation.
- * Shared by the form (src/components/sections/Enquiry.tsx) and the server (api/enquiry.ts), so both
+ * Shared by the form (src/components/sections/Enquiry.tsx) and the server (src/app/api/enquiry/route.ts), so both
  * apply exactly the same rules. Keep this file free of browser- or Node-only code.
  */
 

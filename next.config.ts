@@ -38,8 +38,12 @@ const config: NextConfig = {
     };
   },
   async redirects() {
-    // …and /bn on its own goes to that address, so the Bangla page has one URL
-    return [{ source: "/bn", destination: "/?lang=bn", permanent: false }];
+    return [
+      // …and /bn on its own goes to that address, so the Bangla page has one URL
+      { source: "/bn", destination: "/?lang=bn", permanent: false },
+      // the page's file name from when the site was a single HTML file
+      { source: "/index.html", destination: "/", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

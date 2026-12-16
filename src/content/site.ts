@@ -244,7 +244,7 @@ export const site = {
     cta: { bn: "ফ্রি স্যাম্পল নিন", en: "Request Free Sample" },
   },
 
-  /** Section 8 — corporate lunch enquiry form (rules: src/lib/enquiry.ts · server: api/enquiry.ts) */
+  /** Section 8 — corporate lunch enquiry form (rules: src/lib/enquiry.ts · server: src/app/api/enquiry/route.ts) */
   enquiry: {
     eyebrow: { bn: "কর্পোরেট লাঞ্চ এনকোয়ারি", en: "Corporate Lunch Enquiry" },
     title: { bn: "চলুন আপনার অফিস লাঞ্চ নিয়ে কথা বলি।", en: "Let's Talk About Your Office Lunch." },

@@ -33,7 +33,7 @@ export function useSmoothScroll() {
 
 /**
  * Scroll to a section. The space kept above it comes from the section's CSS
- * `scroll-margin-top` (see index.css), which Lenis, `scrollIntoView` and plain
+ * `scroll-margin-top` (see globals.css), which Lenis, `scrollIntoView` and plain
  * anchor jumps all respect — one source of truth.
  */
 export function scrollToId(id: string) {
