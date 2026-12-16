@@ -50,6 +50,9 @@ async function serve({ delayMs = 0, delayMatch = null } = {}) {
   child.stderr.on("data", (d) => log.push(String(d)));
   let exited = false;
   child.on("exit", () => (exited = true));
+  // a check that stops on an error must not leave its server behind
+  const stopWithUs = () => child.kill();
+  process.on("exit", stopWithUs);
 
   const origin = `http://127.0.0.1:${port}`;
   for (let i = 0; ; i++) {
@@ -63,6 +66,7 @@ async function serve({ delayMs = 0, delayMatch = null } = {}) {
   }
   const stopNext = () =>
     new Promise((resolve) => {
+      process.off("exit", stopWithUs);
       if (exited) return resolve();
       child.once("exit", resolve);
       child.kill();
