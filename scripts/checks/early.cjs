@@ -133,6 +133,30 @@ async function slowPage(b, delayMs) {
   await broken.close();
   await normal.close();
 
+  // ── the scripts arrive very late, after the page has already shown itself: nothing is hidden again ──
+  page = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  const lateProblems = watch(page);
+  await page.route(SCRIPTS, async (route) => {
+    await new Promise((r) => setTimeout(r, 11500));
+    await route.continue().catch(() => {});
+  });
+  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(10800);
+  const shownBefore = await opacityOf(page, "#trust article");
+  await whenHydrated(page);
+  const flicker = [];
+  for (const wait of [60, 200, 500, 900]) {
+    await page.waitForTimeout(wait);
+    flicker.push(await opacityOf(page, "#trust article"), await opacityOf(page, "#contact [data-contact-card]"));
+  }
+  check(shownBefore > 0.99 && flicker.every((o) => o > 0.99), "very late scripts: what the page had already shown stays shown (no flicker)", `${shownBefore} → ${flicker.join(", ")}`);
+  check((await page.evaluate(() => document.documentElement.hasAttribute("data-hydrated"))) === false, "…because React, arriving that late, leaves the page as it is");
+  await page.click("#top a[data-request-sample]");
+  await page.waitForTimeout(1600);
+  check(await page.isChecked(`${F} [data-sample-box]`), "…and the page works: a button still does its job");
+  check(lateProblems.length === 0, "no errors or warnings on the very late page", lateProblems.slice(0, 3).join(" | "));
+  await page.close();
+
   await b.close();
   await srv.close();
   done();

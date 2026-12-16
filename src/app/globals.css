@@ -304,7 +304,10 @@
     opacity: 1;
   }
 }
-html:not([data-hydrated]) [style*="opacity:0"] {
+/* (both spellings: the server writes "opacity:0", and motion rewrites it as "opacity: 0" if it starts very late —
+   after the page has already shown itself, when Site.tsx leaves things as they are) */
+html:not([data-hydrated]) [style*="opacity:0"],
+html:not([data-hydrated]) [style*="opacity: 0"] {
   animation: show-anyway 0.4s 10s forwards;
 }
 html:not([data-hydrated]) .mark-hl {
