@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 
 import type { Lang } from "../lib/i18n";
@@ -12,5 +13,7 @@ import type { Lang } from "../lib/i18n";
 const GatedRoot = dynamic(() => import("./GatedRoot"), { ssr: false });
 
 export function GateEntry({ lang = "en" }: { lang?: Lang }) {
+  // React is running (globals.css, "If the scripts never arrive"): the site behind the gate reveals on scroll as usual
+  useEffect(() => document.documentElement.setAttribute("data-hydrated", ""), []);
   return <GatedRoot lang={lang} />;
 }

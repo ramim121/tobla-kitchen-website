@@ -41,13 +41,20 @@ export function Enquiry() {
   // the earliest start date: today in Dhaka. Worked out in the browser — the page's HTML is built ahead of time,
   // so a date written into it would be the day of the last deploy.
   const [today, setToday] = useState<string>();
+  const honeypot = useRef<HTMLInputElement>(null);
+  const sampleBox = useRef<HTMLInputElement>(null);
+  const fields = useRef<Partial<Record<EnquiryField, HTMLElement | null>>>({});
+  const doneHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     shownAt.current = Date.now();
     setToday(dhakaToday());
+    // The form is on screen before React takes it over (the server sends it as HTML; on a slow phone the scripts
+    // follow seconds later). Whatever was typed, auto-filled or ticked in that time is in the fields but not yet in
+    // React's state: take it over now, before the first re-render would write the empty state back into them.
+    const typed = Object.fromEntries(ORDER.map((f) => [f, (fields.current[f] as HTMLInputElement | null | undefined)?.value ?? ""])) as Record<EnquiryField, string>;
+    if (ORDER.some((f) => typed[f])) setValues(typed);
+    if (sampleBox.current?.checked) setSample(true);
   }, []);
-  const honeypot = useRef<HTMLInputElement>(null);
-  const fields = useRef<Partial<Record<EnquiryField, HTMLElement | null>>>({});
-  const doneHeading = useRef<HTMLHeadingElement>(null);
 
   // every "Request Free Sample" button on the page ticks the sample box
   useEffect(() => onRequestSample(() => setSample(true)), []);
@@ -247,6 +254,7 @@ export function Enquiry() {
 
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-paper px-4 py-2.5 text-[15px] font-medium text-ink ring-1 ring-[#e6e4df] sm:col-span-2">
                       <input
+                        ref={sampleBox}
                         type="checkbox"
                         name="sample"
                         checked={sample}

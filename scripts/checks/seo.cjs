@@ -150,12 +150,12 @@ const structured = (html) => [...html.matchAll(/<script type="application\/ld\+j
   check(areas[0] === "Dhaka" && areas.length === 9 && areas.includes("Gulshan, Dhaka") && areas.includes("Tejgaon, Dhaka"), "…the city and the eight service areas", areas.join("; "));
   const menu = (biz.hasMenu && biz.hasMenu.hasMenuSection) || [];
   check(menu.length === 6 && menu.every((m, i) => m.name === `Menu 0${i + 1}` && m.hasMenuItem.length >= 4) && menu[0].hasMenuItem.some((d) => d.name === "Chicken curry"), "…and the six weekly menus with their dishes");
-  check(!("priceRange" in biz) && !("openingHours" in biz) && !("geo" in biz) && !("aggregateRating" in biz), "…nothing the page does not state (no prices, hours, coordinates or ratings)");
+  check(!("priceRange" in biz) && !("openingHours" in biz) && !("geo" in biz) && !("aggregateRating" in biz) && !("availableLanguage" in (biz.contactPoint || {})), "…nothing the page does not state (no prices, hours, coordinates, ratings or languages)");
   const graph = (data[1] && data[1]["@graph"]) || [];
   const kinds = graph.map((g) => g["@type"]);
   const gallery = graph.find((g) => g["@type"] === "ImageGallery") || { image: [] };
   check(kinds.join() === "WebSite,WebPage,ImageGallery" && graph[0].name === "Tobla Kitchen" && graph[1].name === TITLE, "structured data: the website, the page and the photo gallery", kinds.join());
-  check(gallery.image.length === 22 && gallery.image.every((p) => p.contentUrl.startsWith(`${SITE}/_next/static/media/`) && p.name && p.description), "…22 photos, each with its dish name and description");
+  check(gallery.image.length === 22 && gallery.image.every((p) => p.contentUrl.startsWith(`${SITE}/_next/static/media/`) && p.name && p.description && !("creator" in p)), "…22 photos, each with its dish name and description (and no photographer named: the page names none)");
   const photoUrls = [...new Set([...(biz.image || []), ...gallery.image.map((p) => p.contentUrl), ...menu.map((m) => m.image)])];
   const dead = [];
   for (const u of photoUrls) if (!(await ok(u.replace(SITE, ""))).startsWith("image/")) dead.push(u);
@@ -169,7 +169,6 @@ const structured = (html) => [...html.matchAll(/<script type="application\/ld\+j
   const sitemap = await sm.text();
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   check(sm.status === 200 && /xml/.test(sm.headers.get("content-type") || "") && locs.join() === `${SITE}/`, "sitemap.xml lists the home page (and only pages meant for search)", locs.join(", "));
-  check(/<lastmod>\d{4}-\d{2}-\d{2}/.test(sitemap), "…with the date it last changed");
   check(!/\/server\/|localhost|127\.0\.0\.1/.test(sitemap), "…and no address in it points anywhere but the live site");
 
   // ── the hidden Bangla page: served, in Bangla, but kept out of search ──

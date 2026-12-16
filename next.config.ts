@@ -17,7 +17,9 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  // `next dev` would otherwise write an AGENTS.md into the repository; CLAUDE.md is this project's notes file
+  // `next dev` would otherwise write an AGENTS.md into the repository (rules for coding agents, and reminders to
+  // upgrade Next.js when a security fix is out). CLAUDE.md is this project's notes file, so both are off: check for
+  // Next.js updates with `npm outdated` / `npm audit` instead.
   agentRules: false,
   experimental: { agentUpgrade: false },
   // An imported photo is just its address (a fingerprinted file under /_next/static/media/), as the content files
@@ -26,6 +28,8 @@ const config: NextConfig = {
   images: { disableStaticImages: true },
   turbopack: {
     rules: { "*.webp": { type: "asset" } },
+    // (tsconfig.json also maps "#entry", to the site: that one is for the type-checker and editors — the build
+    // follows this alias, which scripts/checks/gate.cjs verifies in both directions)
     resolveAlias: { "#entry": gateOn ? "./src/entry/gate.tsx" : "./src/entry/site.tsx" },
   },
   async rewrites() {

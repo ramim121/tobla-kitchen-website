@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Entry } from "#entry";
+import { Entry, GATED } from "#entry";
 import { StructuredData } from "../components/seo/StructuredData";
 import { homeMetadata, homeStructuredData } from "../lib/seo";
 
@@ -11,7 +11,8 @@ export const metadata: Metadata = homeMetadata("en");
 export default function HomePage() {
   return (
     <>
-      <StructuredData items={homeStructuredData("en")} />
+      {/* a gated build sends none of the site's content, in any form */}
+      {!GATED && <StructuredData items={homeStructuredData("en")} />}
       <Entry lang="en" />
     </>
   );

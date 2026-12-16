@@ -44,7 +44,10 @@ print/, scripts/         the brochure and share image (made with Vite, see Broch
 A page file under `src/app/` runs on the server. The site's sections animate and respond to the visitor, so
 `Site.tsx` starts with `"use client"`: Next.js still renders it to HTML first, then runs it in the browser too.
 Anything rendered on both sides must come out the same both times — no `Date.now()`, `window` or random values
-while rendering (use an effect, as the enquiry form does for today's date); `npm run check` fails on a mismatch.
+while rendering (use an effect, as the enquiry form does for today's date). `npm run check` fails when the text or
+structure differs; `npm run dev` reports every difference, attributes too, in the browser's console.
+The HTML is also on screen before the scripts are — seconds earlier on a slow phone: `src/app/layout.tsx` and the
+last part of `globals.css` say what the page does in that time, and if the scripts never arrive.
 Next.js ships its own documentation for the installed version in `node_modules/next/dist/docs/`.
 
 ## Run it
@@ -63,7 +66,9 @@ local work copy it to `.env.local`; on Vercel set them under Project → Setting
 construction gate on, and the normal build last — and checks each as a visitor would meet it (`next start`, driven by
 Playwright; scripts in `scripts/checks/`): the gate switch; the analytics tags and the events they count; what search
 engines get (the whole page in the server's HTML, `<head>` tags, structured data, `robots.txt`, `sitemap.xml`, the 404
-page, the enquiry API, no hydration errors, readable without JavaScript); no dark or orange sections and AA text
+page, the enquiry API, no hydration errors, readable without JavaScript); the seconds before the scripts load
+(the form cannot send itself the browser's way, typed text survives) and the page when they never do; no dark or
+orange sections and AA text
 contrast (desktop + phone); the gallery photo files; the gallery filters; the photo modal (keys, arrows, swipe, focus,
 phones, Bangla digits on the Bangla page); the phone Back button; the page sections (page order, hero, the sliding
 ingredient cards, the Menu 01–06 tabs, the enquiry form, the social links, English only with no language toggle, the
@@ -97,7 +102,8 @@ What search engines and link previews are told is built from the site's own cont
 - **Speed** — the page arrives as HTML from Vercel's CDN; photos, fonts, scripts and styles have fingerprinted
   addresses and are cached for a year; the hero photo and the Latin font are preloaded; the header and hero come in
   with CSS, so the title is on screen before any JavaScript loads; every image states its size (no layout shift).
-- **Without JavaScript** the page is still readable (a `<noscript>` rule shows what motion would have revealed).
+- **Without JavaScript** the page is still readable (a `<noscript>` rule shows what motion would have revealed),
+  and if the scripts fail to download it shows itself after ten seconds, with the phone number under the form.
 - The unlinked Bangla page and the 404 page are marked `noindex`.
 
 To do once, in each search engine's console (they are the owner's accounts, so they are not set up from here):
@@ -126,7 +132,8 @@ on, and all of them load after the page is interactive, so none slows the first 
 | **Microsoft Clarity** | recordings of visits and heatmaps (watch how people use the page) | clarity.microsoft.com → the project ID into `NEXT_PUBLIC_CLARITY_ID` |
 
 IDs go in Vercel → Project → Settings → Environment Variables (Production), then redeploy; they are public values.
-`NEXT_PUBLIC_VERCEL_ANALYTICS=off` leaves Vercel's two tags out.
+`NEXT_PUBLIC_VERCEL_ANALYTICS=off` leaves Vercel's two tags out (`on` forces them in outside Vercel, where their
+scripts do not exist: only the checks use that).
 
 Besides page views, the site reports what visitors do (`track()` in `src/lib/analytics.ts`), under the names each
 tool expects:
@@ -141,10 +148,12 @@ tool expects:
 | a link to Facebook / Instagram / LinkedIn | `social_click` | `SocialClick` |
 | the kitchen opened in Google Maps | `map_click` | `FindLocation` |
 
-Mark `generate_lead` as a key event in GA4 and use `Lead` as the conversion in Meta ads. Nothing a visitor types
-about themselves (company, name, phone, email, notes) is ever sent to a tag — `npm run check` verifies it.
-The tags set cookies once switched on (Vercel's do not); the page shows no consent banner, so add one before
-advertising to visitors in the EU or the UK.
+Mark `generate_lead` as a key event in GA4 and use `Lead` as the conversion in Meta ads. The site itself never
+passes what a visitor types about themselves (company, name, phone, email, notes) to a tag, and the form's contents
+never reach the address bar — `npm run check` verifies both. What a vendor's own script collects is set in that
+vendor's console: leave Meta's *automatic advanced matching* off (it reads form fields), and keep Clarity's masking
+on its default (it hides what is typed). The tags set cookies once switched on (Vercel's do not); the page shows no
+consent banner, so add one before advertising to visitors in the EU or the UK.
 
 ## Construction gate ("Launch or lunch?") — switched off
 The site opens straight away. The gate in `src/gate/` is kept for a future launch or a maintenance
@@ -156,8 +165,8 @@ window and comes back with one setting, `SITE_GATE=on` (its earlier name, `VITE_
 
 Every page renders `Entry` from `#entry`, a name `next.config.ts` points at `src/entry/site.tsx` (the site) or, with
 the gate on, at `src/entry/gate.tsx`. A gated build paints dark before any JS runs, draws the gate in the browser,
-sends none of the site's content with it, and downloads the real site only after unlock. A normal build ships no gate
-code at all.
+sends none of the site's content with it (no text, no structured data — only the page's title and description), and
+downloads the real site only after unlock. A normal build ships no gate code at all.
 
 - **The pun.** লঞ্চ and লাঞ্চ are one stroke apart (the "া"); "Launch" and "Lunch" are one letter apart. The
   headline flips between the two every few seconds: one side counts down to the launch, the other to the

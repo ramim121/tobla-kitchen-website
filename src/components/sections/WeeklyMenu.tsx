@@ -207,6 +207,7 @@ export function WeeklyMenu() {
             <AnchorLink
               to="enquiry"
               onClick={requestSample}
+              data-request-sample
               lang={langFor(cta)}
               className="group inline-flex items-center gap-2 rounded-full bg-orange px-7 py-3.5 text-base font-semibold text-ink shadow-[0_16px_32px_-16px_rgba(243,111,33,0.9)] transition-colors duration-300 hover:bg-ink hover:text-paper"
             >

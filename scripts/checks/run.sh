@@ -11,6 +11,8 @@
 #   seo.cjs        what search engines get: the whole page in the server's HTML, <head> tags, structured data,
 #                  robots.txt, sitemap.xml, the 404 page, the hidden Bangla page, the enquiry API, clean hydration,
 #                  and a page that reads without JavaScript
+#   early.cjs      before the scripts load (slow phones) or if they never do: the enquiry form cannot send itself
+#                  the browser's way, typed text survives, the sample box still ticks, the page still shows itself
 #   colours.cjs    no dark or orange sections / large surfaces; text contrast meets WCAG AA
 #   assets.py      gallery + ingredient WebP files: present, exact sizes, within weight budgets
 #   gallery.cjs    22 photos, category filters
@@ -43,6 +45,7 @@ quiet npx next build
 node $here/gate.cjs off
 node $here/analytics.cjs off
 node $here/seo.cjs
+node $here/early.cjs
 node $here/colours.cjs
 python3 -I $here/assets.py
 node $here/gallery.cjs

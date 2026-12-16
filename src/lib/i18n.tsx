@@ -63,11 +63,16 @@ export function LanguageProvider({ children, meta, initialLang = DEFAULT_LANG }:
     document.documentElement.lang = lang;
     document.title = meta.title[lang];
     document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description[lang]);
-    const url = new URL(window.location.href);
-    if (lang === DEFAULT_LANG) url.searchParams.delete("lang");
-    else url.searchParams.set("lang", lang);
-    // (a null state lets Next.js keep its own router state and follow the new address)
-    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    // Keep the address in step: ?lang only for the non-default language. A moment later rather than right here:
+    // Next.js starts looking after the browser's history in an effect that runs after this one, and only then does
+    // a change of address keep the router's own state on the history entry (without it, Forward reloads the page).
+    const tidy = window.setTimeout(() => {
+      const url = new URL(window.location.href);
+      if (lang === DEFAULT_LANG) url.searchParams.delete("lang");
+      else url.searchParams.set("lang", lang);
+      if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    }, 0);
+    return () => window.clearTimeout(tidy);
   }, [lang, meta]);
 
   const setLang = useCallback((next: Lang) => {

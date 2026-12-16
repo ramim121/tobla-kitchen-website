@@ -38,7 +38,7 @@ if (!["off", "on"].includes(mode)) {
     check(Object.values(js).some((s) => s.includes("bestwebsite")), "the gate is in this build");
     const early = first.filter((f) => (js[f] || "").includes("nav-active"));
     check(first.every((f) => f in js) && early.length === 0, "site code is not among the scripts the gate starts with", early.join(", "));
-    check(!/Consistency matters\.|Request Free Sample/.test(html), "none of the site's content is in the HTML behind the gate");
+    check(!/Consistency matters\.|Request Free Sample|Galda prawn|Chicken curry|hasMenu|ImageGallery/.test(html), "none of the site's content is in the HTML behind the gate (text or structured data)");
   }
 
   const b = await browser();

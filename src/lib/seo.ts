@@ -1,8 +1,9 @@
 /*
  * What search engines and link previews are told about the site: the page's <head> (title, description, canonical
  * address, Open Graph / X cards), the structured data (schema.org JSON-LD) and the addresses in the sitemap.
- * Everything here is built from the site's own content (src/content), so it cannot drift from what the page says.
- * README › SEO.
+ * Almost everything here is read from the site's own content (src/content), so it follows what the page says. The
+ * few facts written out below (the one-line description, the founding year, the cuisine) repeat the About section:
+ * change them together. README › SEO.
  */
 
 import type { Metadata } from "next";
@@ -109,6 +110,11 @@ export function homeMetadata(lang: Lang): Metadata {
 const BUSINESS_ID = `${SITE_URL}/#business`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
+/** the kitchen's address as the contact section gives it ("17/5 Kunipara, Tejgaon, Dhaka"): the street part, the city */
+const ADDRESS = site.contactUs.address.en;
+const STREET = ADDRESS.slice(0, ADDRESS.lastIndexOf(", "));
+const CITY = ADDRESS.slice(ADDRESS.lastIndexOf(", ") + 2);
+
 /**
  * Structured data for the home page, one object per <script type="application/ld+json">. The business comes first
  * (scripts/checks/seo.cjs and sections.cjs read it): who we are, where, how to reach us and the weekly menu.
@@ -133,11 +139,11 @@ export function homeStructuredData(lang: Lang): Record<string, unknown>[] {
     sameAs: [CONTACT.facebook.href, CONTACT.instagram.href, CONTACT.linkedin.href],
     foundingDate: "2025",
     servesCuisine: ["Bangladeshi"],
-    areaServed: [{ "@type": "City", name: "Dhaka" }, ...areas.map((name) => ({ "@type": "Place", name: `${name}, Dhaka` }))],
+    areaServed: [{ "@type": "City", name: CITY }, ...areas.map((name) => ({ "@type": "Place", name: `${name}, ${CITY}` }))],
     address: {
       "@type": "PostalAddress",
-      streetAddress: "17/5 Kunipara, Tejgaon",
-      addressLocality: "Dhaka",
+      streetAddress: STREET,
+      addressLocality: CITY,
       addressCountry: "BD",
     },
     hasMap: CONTACT.mapsHref,
@@ -146,8 +152,6 @@ export function homeStructuredData(lang: Lang): Record<string, unknown>[] {
       contactType: "sales",
       telephone: CONTACT.phoneHref.replace("tel:", ""),
       email: CONTACT.email,
-      areaServed: "BD",
-      availableLanguage: ["en", "bn"],
     },
     menu: `${SITE_URL}/#menu`,
     hasMenu: {
@@ -205,7 +209,6 @@ export function homeStructuredData(lang: Lang): Record<string, unknown>[] {
           name: t(photo.name),
           description: t(photo.text),
           caption: t(photo.alt),
-          creator: { "@id": BUSINESS_ID },
           copyrightNotice: site.brand.en,
         })),
       },

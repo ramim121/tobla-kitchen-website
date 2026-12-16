@@ -61,6 +61,7 @@ export function Hero() {
             <AnchorLink
               to="enquiry"
               onClick={requestSample}
+              data-request-sample
               lang={langFor(primary)}
               className={`${BUTTON} group gap-3 bg-ink px-3.5 text-paper shadow-[0_16px_32px_-14px_rgba(35,31,32,0.7)] hover:bg-ink-2 sm:pl-6 sm:pr-2`}
             >

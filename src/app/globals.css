@@ -279,6 +279,47 @@
   animation: enter-header 0.55s var(--ease-out-expo) backwards;
 }
 
+/* ───────────────────────── If the scripts never arrive ─────────────────────────
+   The parts motion reveals on scroll are transparent in the server's HTML until the page's scripts take over. If a
+   script fails to download (a dropped connection, a filter) they would stay that way: a page that ends after the
+   hero. So if React is not running 10 s after the first paint, everything is shown as it is, and the enquiry form
+   — which cannot be sent without the scripts — says how else to reach us (--form-fallback, set in layout.tsx).
+   Site.tsx marks <html data-hydrated> the moment React runs, which switches all of this off. With JavaScript
+   disabled altogether, the <noscript> rules in layout.tsx do the same at once. */
+@keyframes show-anyway {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mark-anyway {
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes note-anyway {
+  to {
+    max-height: 8rem;
+    margin-top: 1.5rem;
+    opacity: 1;
+  }
+}
+html:not([data-hydrated]) [style*="opacity:0"] {
+  animation: show-anyway 0.4s 10s forwards;
+}
+html:not([data-hydrated]) .mark-hl {
+  animation: mark-anyway 0.4s 10s forwards;
+}
+html:not([data-hydrated]) #enquiry form::after {
+  content: var(--form-fallback);
+  display: block;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  font-weight: 600;
+  animation: note-anyway 0.4s 10s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* no entrance at all: the first screen is simply there */
   .enter-rise,
